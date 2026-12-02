@@ -12,17 +12,18 @@
 - `CLAUDE.md`, `.claude/`는 `_config.yml`의 exclude로 사이트에서 제외됨. 삭제 금지
 
 ## 콘텐츠 구조 (현재)
-1. 히어로(#Intro): 한 줄 소개 + 경력 요약 + 스크린샷 슬라이드(11장, 셔플)
-2. Document Hub(#doc-hub): 경력기술서·역기획서·컨셉 기획서 PDF 뷰어 (목차형 사이드바)
-3. Highlight(#highlight): 경력 타임라인 (SJMNC, 소프트닉스)
-4. Recent(#recent): UE5 개인 작업
-5. 푸터: 연락처
+1. 히어로(#Intro): 한 줄 소개 + 경력 요약 + 프로젝트별 스크린샷 뷰어
+2. 기획 문서 원본(#doc-hub): 경력기술서·역기획서·컨셉 기획서 PDF 뷰어 (탭, 비활성 탭 지연 로딩)
+3. 대표 이력(#highlight): SJMNC, 소프트닉스
+4. 개인 작업(#recent): Heirloom Roll, Project QUIT, Project HBG, Last Signal(UE5)
+5. 연락처(#contact) + 푸터
 
 개선 방향(검토 중): 히어로에 대표 성과 수치, 프로젝트 카드를 "문제 → 내 역할 → 결과" 흐름으로
 
-## 디자인 토큰
-- 색상: Ink `#0B1F3A` / Cobalt `#1D4ED8` / Sky `#DBE7FB` / Paper `#F4F7FB` / Steel `#5A6B85` / Line `#D9E2EF`
-- 서체: Pretendard Variable 단일 패밀리
+## 디자인 시스템
+- 기준 문서: `DESIGN.md`, `.impeccable/design.json` (Blueprint Grid 스타일). 디자인 수정 시 함께 갱신
+- 색상: Signal Red `#e5484d` / Ink `#0a0a0a` / Graphite `#6b6b6b` / Paper `#fafafa` / Sheet `#ffffff` / Grid `#e6e6e6`
+- 서체: Pretendard Variable(본문·제목) + JetBrains Mono(라벨·태그)
 - 새 스타일은 `:root` 토큰 재사용
 
 ## 글쓰기 규칙
