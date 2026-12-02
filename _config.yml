@@ -1,0 +1,4 @@
+# GitHub Pages(Jekyll) 빌드 설정: Claude Code 설정 파일을 공개 사이트에서 제외
+exclude:
+  - CLAUDE.md
+  - .claude
