@@ -21,7 +21,7 @@
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
 <style>
-/* ===== Design Tokens — Planning Sheet / Blue ===== */
+/* ===== Blueprint Grid — Design Tokens ===== */
 :root{
 --bg:#fafafa;
 --surface:#ffffff;
@@ -47,13 +47,12 @@
 --fs-display:clamp(2.4rem, 5vw, 4.2rem);
 --unit:24px;
 --content-max:1200px;
---gutter:clamp(20px, 4vw, 48px);
---radius-lg:14px;
---radius-sm:8px;
 }
 
 *{ box-sizing:border-box; margin:0; padding:0; }
-html{ scroll-behavior:smooth; scroll-padding-top:72px; }
+
+html{ scroll-behavior:smooth; }
+
 body{
 background-color:var(--bg);
 background-image:
@@ -66,31 +65,31 @@ line-height:1.7;
 word-break:keep-all;
 overflow-wrap:break-word;
 -webkit-font-smoothing:antialiased;
-word-break:keep-all;
 }
+
 a{ color:inherit; }
 ::selection{ background-color:var(--accent-text); color:#ffffff; }
 
-:focus-visible{ outline:3px solid var(--cobalt); outline-offset:3px; border-radius:4px; }
-
-.wrap{ max-width:var(--content-max); margin:0 auto; padding:0 var(--gutter); }
-
-/* ===== Type scale ===== */
-h1{ font-size:clamp(2.6rem, 6vw, 4.6rem); font-weight:800; line-height:1.05; letter-spacing:-0.035em; }
-h2{ font-size:clamp(1.75rem, 3vw, 2.5rem); font-weight:750; line-height:1.2; letter-spacing:-0.025em; }
-h3{ font-size:1.2rem; font-weight:700; line-height:1.4; letter-spacing:-0.015em; }
-
-/* ===== Section heading block ===== */
-.section{ padding:clamp(72px, 10vw, 120px) 0; }
-.section-head{
-display:grid;
-grid-template-columns:minmax(0, 1fr) minmax(0, 1.2fr);
-gap:16px 48px;
-align-items:end;
-margin-bottom:48px;
-padding-bottom:28px;
-border-bottom:1px solid var(--line);
+.frame{
+max-width:var(--content-max);
+margin:0 auto;
+border-left:1px solid var(--grid);
+border-right:1px solid var(--grid);
+background-color:transparent;
 }
+
+.inner{ padding:0 var(--unit); }
+
+section{ position:relative; }
+
+.section-pad{ padding:96px 0; }
+.section-pad-sm{ padding:64px 0; }
+
+.section-divider{
+border-top:1px solid var(--grid);
+}
+
+/* ===== Eyebrow / Mono labels ===== */
 .eyebrow{
 font-family:var(--font-mono);
 font-size:var(--fs-label);
@@ -151,13 +150,19 @@ p{ color:var(--text); }
 
 /* ===== Nav ===== */
 .nav-header{
-position:sticky; top:0; z-index:100;
-background:rgba(255,255,255,0.88);
-backdrop-filter:saturate(1.4) blur(10px);
--webkit-backdrop-filter:saturate(1.4) blur(10px);
-border-bottom:1px solid var(--line);
+position:sticky;
+top:0;
+z-index:100;
+background-color:rgba(250,250,250,0.92);
+backdrop-filter:blur(6px);
+border-bottom:1px solid var(--grid);
 }
-.nav-inner{ display:flex; align-items:center; justify-content:space-between; height:64px; gap:16px; }
+.nav-inner{
+display:flex;
+align-items:center;
+justify-content:space-between;
+height:64px;
+}
 .nav-logo{
 font-family:var(--font-mono);
 font-size:var(--fs-label-lg);
@@ -173,8 +178,6 @@ align-items:center;
 gap:28px;
 list-style:none;
 }
-.nav-logo span{ color:var(--cobalt); }
-.nav-links{ display:flex; align-items:center; gap:4px; list-style:none; }
 .nav-links a{
 font-family:var(--font-mono);
 font-size:var(--fs-label-lg);
@@ -210,8 +213,6 @@ background-color:var(--accent-strong);
 .nav-links li:not(.nav-cta-item){ display:none; }
 .nav-cta{ min-height:44px; display:inline-flex; align-items:center; }
 }
-.nav-cta:hover{ background:var(--cobalt-dark); }
-@media (max-width:860px){ .nav-links li:not(.nav-cta-item){ display:none; } }
 
 /* ===== Buttons ===== */
 .btn{
@@ -343,14 +344,6 @@ position:relative;
 @media (max-width:1024px){
 .hero-grid{ grid-template-columns:minmax(0,1fr); }
 }
-.hero .wrap{ position:relative; z-index:1; }
-.hero-grid{ display:grid; grid-template-columns:1.1fr 0.9fr; gap:clamp(32px, 5vw, 72px); align-items:center; }
-.hero .eyebrow{ color:#8FB2F5; }
-.hero .eyebrow::before{ background:#8FB2F5; }
-.hero-kicker{ font-size:clamp(1.1rem, 1.8vw, 1.4rem); font-weight:600; color:var(--on-ink-muted); letter-spacing:-0.01em; margin-bottom:10px; }
-.hero h1{ color:#fff; white-space:nowrap; font-size:clamp(2.4rem, 5vw, 4.2rem); }
-.hero-sub{ font-size:1rem; line-height:1.85; color:var(--on-ink); opacity:.86; max-width:58ch; margin:28px 0 36px; }
-@media (max-width:1024px){ .hero-grid{ grid-template-columns:1fr; } }
 
 /* ===== Doc Hub ===== */
 .doc-tabs-nav{
@@ -562,11 +555,11 @@ transition:border-color 160ms ease-out, color 160ms ease-out;
 }
 .tag:hover{ border-color:var(--accent); color:var(--accent-text); }
 
-@media (max-width:960px){
-.doc-layout{ grid-template-columns:1fr; gap:16px; }
-.doc-tabs-nav{ position:static; flex-direction:row; overflow-x:auto; scroll-snap-type:x mandatory; }
-.doc-tab-btn{ flex:0 0 auto; width:auto; scroll-snap-align:start; white-space:nowrap; align-items:center; }
-.live-embed-frame{ height:520px; }
+/* ===== Career grid ===== */
+.career-grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:var(--unit);
 }
 .career-period{
 font-family:var(--font-mono);
@@ -586,20 +579,11 @@ position:relative;
 margin-bottom:10px;
 line-height:1.65;
 }
-.career-list strong{ display:block; font-weight:700; color:var(--ink); margin-bottom:6px; }
-.career-note{ display:block; color:var(--steel); font-size:0.86rem; }
-.tag-group{ display:flex; flex-wrap:wrap; gap:8px; margin-top:22px; }
-.tag{
-font-size:0.76rem; font-weight:600; color:var(--cobalt);
-background:var(--surface); border:1px solid var(--sky); border-radius:999px; padding:4px 12px;
-}
-@media (max-width:860px){
-.timeline::before{ left:7px; }
-.tl-item{ grid-template-columns:1fr; padding-left:32px; }
-.tl-item::before{ left:1px; top:4px; }
-.tl-meta{ text-align:left; padding:0 0 12px; display:flex; gap:12px; align-items:baseline; }
-.tl-item .bp-card{ margin-left:0; }
-.career-list{ grid-template-columns:1fr; }
+.career-list li::before{
+content:'—';
+position:absolute;
+left:0;
+color:var(--cross);
 }
 @media (max-width:768px){ .career-grid{ grid-template-columns:1fr; } }
 
@@ -759,9 +743,11 @@ transform: translateY(0);
 </head>
 <body>
 
+<div class="frame">
+
 <!-- Nav -->
 <header class="nav-header">
-<div class="wrap nav-inner">
+<div class="inner nav-inner">
 <a href="#top" class="nav-logo">KWACK_SEONGEUN<span>.</span></a>
 <ul class="nav-links">
 <li><a href="#Intro">[01] INTRO</a></li>
@@ -775,13 +761,11 @@ transform: translateY(0);
 </div>
 </header>
 
-<main id="top">
-
 <!-- Hero -->
-<section id="Intro" class="hero">
-<div class="wrap">
+<section id="Intro" class="section-pad section-divider">
+<div class="inner">
 <div class="hero-grid">
-<div class="hero-copy">
+<div>
 <span class="eyebrow">INTRO</span>
 <p class="hero-tagline">기획서 한 장에서 서비스 운영까지</p><h1>게임 기획자 &amp; PM</h1>
 <p class="hero-lead">비주얼 노벨 개발로 시작해 Unity 기반 모바일 수집형 RPG의 시스템·콘텐츠 기획자로서 실무 역량을 다졌습니다.</p>
@@ -870,9 +854,6 @@ transform: translateY(0);
 </div>
 </div>
 </div>
-</div>
-</div>
-</div>
 </section>
 
 
@@ -890,15 +871,6 @@ transform: translateY(0);
 <button type="button" class="doc-tab-btn" role="tab" id="tabbtn-boss" aria-selected="false" aria-controls="tab-boss" tabindex="-1" data-tab="tab-boss"><span class="idx">[04]</span>보스 컨셉 기획서</button>
 </div>
 
-<div class="doc-layout">
-<div class="doc-tabs-nav" role="tablist">
-<button class="doc-tab-btn active" role="tab" aria-selected="true" onclick="switchDocTab('tab-pdf', this)"><span class="idx">[01]</span>경력기술서 &amp; 관련 이력</button>
-<button class="doc-tab-btn" role="tab" aria-selected="false" onclick="switchDocTab('tab-warframe-sys', this)"><span class="idx">[02]</span>(역) 워프레임 MOD 시스템</button>
-<button class="doc-tab-btn" role="tab" aria-selected="false" onclick="switchDocTab('tab-warframe-ui', this)"><span class="idx">[03]</span>(역) 워프레임 MOD Wireframe</button>
-<button class="doc-tab-btn" role="tab" aria-selected="false" onclick="switchDocTab('tab-boss', this)"><span class="idx">[04]</span>보스 컨셉 기획서</button>
-</div>
-
-<div class="doc-panel">
 <!-- Tab 1: 경력기술서 -->
 <div id="tab-pdf" class="doc-tab-content active" role="tabpanel" aria-labelledby="tabbtn-pdf" tabindex="0">
 <div class="doc-viewer-header">
@@ -970,29 +942,26 @@ transform: translateY(0);
 <p class="embed-mobile-note">PC판에서 확인 부탁 드립니다.</p>
 </div>
 </div>
-</div>
-</div>
+
 </div>
 </section>
 
 <!-- Highlight Section -->
-<section id="highlight" class="section" style="background:var(--surface); border-top:1px solid var(--line); border-bottom:1px solid var(--line);">
-<div class="wrap">
-<div class="section-head">
-<div>
+<section id="highlight" class="section-pad section-divider">
+<div class="inner">
 <span class="eyebrow">Highlight</span>
 <h2>대표 이력</h2>
 <p class="hero-sub section-sub">라이브 서비스 운영과 시스템 구조화를 아우르는 실행 중심 경험</p>
 
-<ol class="timeline">
+<div class="career-grid">
 <!-- Card 01 -->
-<li class="tl-item">
-<div class="tl-meta">
+<div class="bp-card reveal">
+<span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
 <span class="index-tag">[01]</span>
 <p class="career-period">2018.10 — 2023.05</p>
 <h3>소프트닉스</h3>
 <p class="career-role">킹덤스토리 시스템 &amp; 콘텐츠 기획</p>
-</div>
+
 <ul class="career-list">
 <li>
 <strong>엔드 콘텐츠 '선인의 탑(무한 PvE 던전)' 기획 및 밸런싱</strong>
@@ -1007,6 +976,7 @@ transform: translateY(0);
 <span class="career-note">// 유닛 스킬 상성 밸런스 튜닝 및 유닛 활용도 강화 &amp; 세계관 확립 등</span>
 </li>
 </ul>
+
 <div class="tag-group">
 <span class="tag">수집형 RPG</span>
 <span class="tag">PvE/PvP</span>
@@ -1052,10 +1022,8 @@ transform: translateY(0);
 </section>
 
 <!-- Recent Section -->
-<section id="recent" class="section">
-<div class="wrap">
-<div class="section-head">
-<div>
+<section id="recent" class="section-pad section-divider">
+<div class="inner">
 <span class="eyebrow">Recent</span>
 <h2>개인 작업</h2>
 <p class="hero-sub section-sub">
@@ -1134,30 +1102,15 @@ transform: translateY(0);
     <a class="btn btn-outline" href="./kwak_seongeun_resume.pdf" download>경력기술서 PDF ↓</a>
   </div>
 </div>
-<p class="section-lead">엔진 스터디 및 테크니컬 역량 확장을 위해 진행한 개인 작업입니다.</p>
-</div>
-
-<!-- UE5 C++/Blueprint 프로젝트 카드 -->
-<article class="bp-card recent-card">
-<div class="recent-media-wrap">
-<a href="https://youtu.be/dsxorL9Upec?si=FfETGv1tY-vy0uR9" target="_blank" rel="noopener noreferrer">
-<img src="./ue5_project.jpg" alt="UE5 Project 썸네일" />
-</a>
-</div>
-<div class="recent-body">
-<span class="index-tag">[01] Study &amp; Prototype</span>
-<h3>UE5(C++/Blueprint) FPS Prototype</h3>
-<a href="https://youtu.be/dsxorL9Upec?si=FfETGv1tY-vy0uR9" target="_blank" rel="noopener noreferrer" class="btn btn-outline">YouTube에서 보기 ↗</a>
-</div>
-</article>
 </div>
 </section>
 
-</main>
+
+
 
 <!-- Footer -->
 <footer>
-<div class="wrap footer-grid">
+<div class="inner footer-grid">
 <div>
 <p class="footer-name">곽성은 | Seongeun Kwack</p>
 <p class="footer-role">GAME PLANNER &amp; PRODUCT OWNER / PROJECT MANAGER</p>
@@ -1169,8 +1122,7 @@ transform: translateY(0);
 </div>
 </footer>
 
-<!-- Toast UI Container -->
-<div id="toast" class="toast" role="status" aria-live="polite">이메일이 복사되었습니다. 감사합니다.</div>
+</div>
 
 <script>
 (function docTabs(){
