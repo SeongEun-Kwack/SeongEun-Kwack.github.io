@@ -176,6 +176,7 @@ section{position:relative;z-index:1;padding:104px 0}
 .entry strong{font-size:16px;font-weight:700;line-height:1.5;padding:0 6px}
 .entry .note{font-size:14.5px;color:var(--mute);line-height:1.75;padding:0 6px}
 .entry .note::before{content:'— '}
+.entry .note-plain{font-size:14.5px;color:var(--mute);line-height:1.6;padding:0 6px;margin-top:-6px}
 .plan{border-top:1px solid #ececec;margin:2px 6px 0;padding-top:10px}
 .plan summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:44px;font-family:var(--sans);font-weight:700;font-size:14px;color:var(--c)}
 .plan summary::-webkit-details-marker{display:none}
@@ -202,7 +203,7 @@ section{position:relative;z-index:1;padding:104px 0}
 .bounty .stars{letter-spacing:4px;font-size:15px}
 .bounty .stars span{opacity:.2;transition:opacity .2s calc(var(--n)*200ms)}
 .in .bounty .stars span{opacity:1}
-.war{position:absolute;inset:14px 14px 34px;display:flex;align-items:center;justify-content:center;gap:14px}
+.war{position:absolute;inset:14px;display:flex;align-items:center;justify-content:center;gap:14px}
 .army{display:grid;grid-template-columns:repeat(4,11px);gap:3px}
 .army i{width:11px;height:11px;border-radius:3px;border:1.2px solid var(--c);opacity:0;transform:scale(.4);transition:opacity .2s calc(var(--n)*35ms),transform .2s calc(var(--n)*35ms)}
 .army.a i{background-image:repeating-linear-gradient(135deg,var(--c) 0 1px,transparent 1px 3px)}
@@ -210,7 +211,6 @@ section{position:relative;z-index:1;padding:104px 0}
 .in .army i{opacity:1;transform:none}
 .vs{font-family:var(--sans);font-weight:700;font-size:22px;letter-spacing:-.02em;color:var(--c);white-space:nowrap}
 .vs em{font-family:var(--serif);font-weight:400;font-size:24px}
-.saga{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-weight:700;font-size:13px;color:var(--c)}
 .tvs{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px}
 .tv{width:62px;text-align:center;font-family:var(--sans);font-weight:700;font-size:11px;line-height:1.2;color:var(--c)}
 .tv i{display:block;height:40px;border-radius:6px;border:1.5px solid var(--c);margin-bottom:6px;transition:background .3s calc(var(--n)*350ms)}
@@ -397,8 +397,9 @@ html{scroll-behavior:auto}
 <details class="plan"><summary>기획 노트 <span aria-hidden="true">＋</span></summary><dl><div><dt>문제</dt><dd>서비스 4년 차 이후 고레벨과 중레벨 유저 사이의 재화 보유량 격차가 벌어졌습니다.</dd></div><div><dt>근거</dt><dd>고레벨 상위 10%와 중간 레벨 10%의 평균 보유 재화를 비교 조사했습니다.</dd></div><div><dt>판단</dt><dd>모든 유저가 직접 골라 수행하는 선택형 퀘스트로 성장 재화 수급 경로를 넓히고, 시즌 퀘스트로 아이템 복각과 고가치 보상 기회를 만들었습니다.</dd></div><div><dt>설계</dt><dd>획득·보유 횟수 상한(max_bounty, bounty_inventory) · 퀘스트 코인으로 상점 특수 아이템 구매 · order 기반 시즌 연계 퀘스트(중도 포기 시 1번부터) · parent 명명 규칙(조건-콘텐츠-타겟)으로 기존 도전과제 조건 재사용 · 보상 수령 시 max_stack 초과 확인</dd></div><div><dt>운영</dt><dd>2021년 8월 업데이트.</dd></div></dl></details>
 </div>
 <div class="entry deck-card">
-<div class="gizmo" aria-hidden="true"><div class="war"><div class="army a"><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i><i style="--n:4"></i><i style="--n:5"></i><i style="--n:6"></i><i style="--n:7"></i><i style="--n:8"></i><i style="--n:9"></i><i style="--n:10"></i><i style="--n:11"></i><i style="--n:12"></i><i style="--n:13"></i><i style="--n:14"></i><i style="--n:15"></i></div><span class="vs">16 <em>vs</em> 16</span><div class="army b"><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i><i style="--n:4"></i><i style="--n:5"></i><i style="--n:6"></i><i style="--n:7"></i><i style="--n:8"></i><i style="--n:9"></i><i style="--n:10"></i><i style="--n:11"></i><i style="--n:12"></i><i style="--n:13"></i><i style="--n:14"></i><i style="--n:15"></i></div></div><span class="saga">초한지 · 춘추초한</span></div>
+<div class="gizmo" aria-hidden="true"><div class="war"><div class="army a"><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i><i style="--n:4"></i><i style="--n:5"></i><i style="--n:6"></i><i style="--n:7"></i><i style="--n:8"></i><i style="--n:9"></i><i style="--n:10"></i><i style="--n:11"></i><i style="--n:12"></i><i style="--n:13"></i><i style="--n:14"></i><i style="--n:15"></i></div><span class="vs">16 <em>vs</em> 16</span><div class="army b"><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i><i style="--n:4"></i><i style="--n:5"></i><i style="--n:6"></i><i style="--n:7"></i><i style="--n:8"></i><i style="--n:9"></i><i style="--n:10"></i><i style="--n:11"></i><i style="--n:12"></i><i style="--n:13"></i><i style="--n:14"></i><i style="--n:15"></i></div></div></div>
 <strong>대규모 PvP 및 시나리오 디자인</strong>
+<p class="note-plain">초한지 · 춘추초한</p>
 <p class="note">유닛 스킬 상성 밸런스 튜닝 및 유닛 활용도 강화 &amp; 세계관 확립 등</p>
 <details class="plan"><summary>기획 노트 <span aria-hidden="true">＋</span></summary><dl><div><dt>문제</dt><dd>장비 버프 밸런스를 맞추려면 재료를 늘려야 했고, 그 재료를 얻을 새 무대가 필요했습니다.</dd></div><div><dt>판단</dt><dd>삼국지 세계관을 초한(항우와 유방)과 춘추(백기, 이목, 손무, 진시황 등)로 넓혀 시나리오를 쓰고, 서시·왕소군·달기 같은 보너스 시나리오를 더했습니다.</dd></div><div><dt>설계</dt><dd>총력전(16vs16 PvP) 시스템 기획 · 추가 시나리오의 유닛 배치, 보상, 장비 제작 플로우 담당 · 신규 유닛의 비주얼·공격 타수 기반 전투 컨셉 기획과 Unity Bone·Animation 더미 제작</dd></div></dl></details>
 </div>
