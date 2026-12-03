@@ -176,6 +176,15 @@ section{position:relative;z-index:1;padding:104px 0}
 .entry strong{font-size:16px;font-weight:700;line-height:1.5;padding:0 6px}
 .entry .note{font-size:14.5px;color:var(--mute);line-height:1.75;padding:0 6px}
 .entry .note::before{content:'— '}
+.plan{border-top:1px solid #ececec;margin:2px 6px 0;padding-top:10px}
+.plan summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:44px;font-family:var(--sans);font-weight:700;font-size:14px;color:var(--c)}
+.plan summary::-webkit-details-marker{display:none}
+.plan summary span{width:28px;height:28px;border-radius:50%;background:var(--p);display:grid;place-items:center;transition:transform .25s}
+.plan[open] summary span{transform:rotate(45deg)}
+.plan dl{display:grid;gap:10px;padding:6px 0 4px;animation:unfold .4s var(--ease)}
+.plan dl>div{display:grid;grid-template-columns:3.2em 1fr;gap:10px}
+.plan dt{font-weight:700;font-size:13px;color:var(--c2);padding-top:2px}
+.plan dd{font-size:14px;line-height:1.7;color:var(--ink)}
 /* gizmos (colour from the chapter) */
 .tower-svg{position:absolute;inset:6px 8px 0;width:calc(100% - 16px);height:calc(100% - 6px)}
 .tower-svg .ground{stroke:var(--c);stroke-width:1.5}
@@ -379,16 +388,19 @@ html{scroll-behavior:auto}
 <div class="gizmo" aria-hidden="true"><svg class="tower-svg" viewBox="0 0 240 136" preserveAspectRatio="xMidYMid meet"><line x1="8" y1="125" x2="232" y2="125" class="ground"/><rect class="st" style="--n:0" x="14" y="116" width="16" height="9" rx="1.5"/><rect class="st" style="--n:1" x="30" y="107" width="16" height="18" rx="1.5"/><rect class="st" style="--n:2" x="46" y="98" width="16" height="27" rx="1.5"/><rect class="st" style="--n:3" x="62" y="89" width="16" height="36" rx="1.5"/><rect class="st" style="--n:4" x="78" y="80" width="16" height="45" rx="1.5"/><rect class="st" style="--n:5" x="94" y="71" width="16" height="54" rx="1.5"/><rect class="st" style="--n:6" x="110" y="62" width="16" height="63" rx="1.5"/><g class="tr" style="--n:7"><rect x="138.0" y="113" width="64" height="12"/><path d="M130.0 114 L170 107 L210.0 114 Z"/></g><g class="tr" style="--n:8"><rect x="143.0" y="96" width="54" height="12"/><path d="M135.0 97 L170 90 L205.0 97 Z"/></g><g class="tr" style="--n:9"><rect x="148.0" y="79" width="44" height="12"/><path d="M140.0 80 L170 73 L200.0 80 Z"/></g><g class="tr" style="--n:10"><rect x="153.0" y="62" width="34" height="12"/><path d="M145.0 63 L170 56 L195.0 63 Z"/></g><g class="tr" style="--n:11"><rect x="158.0" y="45" width="24" height="12"/><path d="M150.0 46 L170 39 L190.0 46 Z"/></g><path class="spire" d="M170 40 V28"/><circle class="climber" r="4" cx="22" cy="112"/></svg></div>
 <strong>엔드 콘텐츠 '선인의 탑(무한 PvE 던전)' 기획 및 밸런싱</strong>
 <p class="note">서비스 4년 차 고레벨 유저의 재접속률 및 재화 보유량 분석을 바탕으로 성장의 천장(Max Level)과 지속적인 플레이 동기 제공</p>
+<details class="plan"><summary>기획 노트 <span aria-hidden="true">＋</span></summary><dl><div><dt>문제</dt><dd>서비스 4년 차, 고레벨 유저의 성장 의욕이 떨어졌습니다.</dd></div><div><dt>근거</dt><dd>MAX 레벨·고성장 유닛 보유 유저를 기준으로 재접속 기록과 유료 재화 보유량을 추출해, 이들에게 새로 도전할 콘텐츠가 필요하다는 결론을 냈습니다.</dd></div><div><dt>판단</dt><dd>보유한 장수를 모두 써야 높이 오를 수 있는 무한 PvE 던전으로, 서버 안에서 내 성장 위치를 가늠하게 했습니다. 중상위권에는 상위권 기록과 공략 공유를, 최상위권에는 신규 장비 장신구 파밍을 목표로 두었습니다.</dd></div><div><dt>설계</dt><dd>주간 리셋 랭킹(가장 높은 층을 가장 빨리 클리어한 순) · 10스테이지 1그룹 프리셋(몬스터·기믹·보스)의 랜덤 배치로 무한 증식 · 층별 공격/방어 배율 · 주간 리셋 행동력 100 · 운영툴 데이터(Tower, TowerPreset, TowerBuff, Config) 구조 설계</dd></div><div><dt>운영</dt><dd>유저 성장률을 보고 보상 지급 층을 추가해 재화 유입을 시스템으로 조절하도록 설계했습니다. 2020년 4월 업데이트.</dd></div></dl></details>
 </div>
 <div class="entry deck-card">
 <div class="gizmo dither-l" aria-hidden="true"><div class="bounty"><b>Wanted</b>현상금<div class="stars"><span style="--n:0">★</span><span style="--n:1">★</span><span style="--n:2">★</span></div></div></div>
 <strong>유저 선택형 퀘스트 '현상금' 시스템 설계</strong>
 <p class="note">난이도별 퀘스트 생성 로직 및 재화 순환 밸런싱으로 일일 루틴 강화</p>
+<details class="plan"><summary>기획 노트 <span aria-hidden="true">＋</span></summary><dl><div><dt>문제</dt><dd>서비스 4년 차 이후 고레벨과 중레벨 유저 사이의 재화 보유량 격차가 벌어졌습니다.</dd></div><div><dt>근거</dt><dd>고레벨 상위 10%와 중간 레벨 10%의 평균 보유 재화를 비교 조사했습니다.</dd></div><div><dt>판단</dt><dd>모든 유저가 직접 골라 수행하는 선택형 퀘스트로 성장 재화 수급 경로를 넓히고, 시즌 퀘스트로 아이템 복각과 고가치 보상 기회를 만들었습니다.</dd></div><div><dt>설계</dt><dd>획득·보유 횟수 상한(max_bounty, bounty_inventory) · 퀘스트 코인으로 상점 특수 아이템 구매 · order 기반 시즌 연계 퀘스트(중도 포기 시 1번부터) · parent 명명 규칙(조건-콘텐츠-타겟)으로 기존 도전과제 조건 재사용 · 보상 수령 시 max_stack 초과 확인</dd></div><div><dt>운영</dt><dd>2021년 8월 업데이트.</dd></div></dl></details>
 </div>
 <div class="entry deck-card">
 <div class="gizmo" aria-hidden="true"><div class="war"><div class="army a"><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i><i style="--n:4"></i><i style="--n:5"></i><i style="--n:6"></i><i style="--n:7"></i><i style="--n:8"></i><i style="--n:9"></i><i style="--n:10"></i><i style="--n:11"></i><i style="--n:12"></i><i style="--n:13"></i><i style="--n:14"></i><i style="--n:15"></i></div><span class="vs">16 <em>vs</em> 16</span><div class="army b"><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i><i style="--n:4"></i><i style="--n:5"></i><i style="--n:6"></i><i style="--n:7"></i><i style="--n:8"></i><i style="--n:9"></i><i style="--n:10"></i><i style="--n:11"></i><i style="--n:12"></i><i style="--n:13"></i><i style="--n:14"></i><i style="--n:15"></i></div></div><span class="saga">초한지 · 춘추초한</span></div>
 <strong>대규모 PvP 및 시나리오 디자인</strong>
 <p class="note">유닛 스킬 상성 밸런스 튜닝 및 유닛 활용도 강화 &amp; 세계관 확립 등</p>
+<details class="plan"><summary>기획 노트 <span aria-hidden="true">＋</span></summary><dl><div><dt>문제</dt><dd>장비 버프 밸런스를 맞추려면 재료를 늘려야 했고, 그 재료를 얻을 새 무대가 필요했습니다.</dd></div><div><dt>판단</dt><dd>삼국지 세계관을 초한(항우와 유방)과 춘추(백기, 이목, 손무, 진시황 등)로 넓혀 시나리오를 쓰고, 서시·왕소군·달기 같은 보너스 시나리오를 더했습니다.</dd></div><div><dt>설계</dt><dd>총력전(16vs16 PvP) 시스템 기획 · 추가 시나리오의 유닛 배치, 보상, 장비 제작 플로우 담당 · 신규 유닛의 비주얼·공격 타수 기반 전투 컨셉 기획과 Unity Bone·Animation 더미 제작</dd></div></dl></details>
 </div>
 </div>
 <div class="tags"><span class="tag">수집형 RPG</span><span class="tag">PvE/PvP</span><span class="tag">시스템 기획</span></div>
@@ -442,7 +454,7 @@ html{scroll-behavior:auto}
 <div class="work-body">
 <div class="meta"><span class="no" aria-hidden="true">I</span><span class="sr-only">[01]</span></div>
 <h3>Heirloom Roll</h3>
-<p>AI 캐릭터 챗을 공부하다가 주사위로 진행하는 인생 게임이 만들고 싶어져 HTML5로 제작하고 AI Studio로 배포했습니다. 다만 주사위 기반 시뮬레이션(고고프린세스 등)도 다소 루즈하게 느껴졌듯, 좋은 시도는 아니었다고 판단하고 있습니다.</p>
+<p>AI 캐릭터 챗을 공부하다가 주사위로 진행하는 인생 게임이 만들고 싶어져 HTML5로 제작하고 AI Studio로 배포했습니다. 다만 주사위 기반 시뮬레이션(고고프린세스 등)이 다소 루즈하게 느껴졌듯 긴장감이 약하다는 한계를 확인했고, 긴장감·이벤트 다양성·후반부 이야기를 다음 과제로 정리했습니다.</p>
 <div class="tags"><span class="tag">HTML5</span><span class="tag">AI</span><span class="tag">Prototype</span></div>
 <div class="btn-row"><a class="btn btn-sm btn-tone" href="https://heirloom-roll.ai.studio" target="_blank" rel="noopener">플레이해보기 ↗</a><a class="btn btn-sm btn-tone" href="./heirloom_roll_overview.pdf" target="_blank" rel="noopener">개요 및 소개</a></div>
 </div>
@@ -450,7 +462,7 @@ html{scroll-behavior:auto}
 <article class="work deck-card t-violet">
 <div class="develop"><img src="./img/w-quit-d.webp" alt="" loading="lazy" /><img class="full" src="./img/w-quit.webp" alt="" loading="lazy" /><span class="hint" aria-hidden="true">hover to develop</span></div>
 <div class="work-body">
-<div class="meta"><span class="no" aria-hidden="true">II</span><span class="sr-only">[02]</span><span class="status">Study &amp; </span></div>
+<div class="meta"><span class="no" aria-hidden="true">II</span><span class="sr-only">[02]</span><span class="status">Study</span></div>
 <h3>Project QUIT</h3>
 <p>Unreal Engine 5 Listen Server로 구현 중인 멀티플레이 술래잡기 게임입니다. 프레임워크(GameMode, Game/PlayerState, Instance)를 담당했습니다.</p>
 <div class="tags"><span class="tag">UE5</span><span class="tag">Listen Server</span><span class="tag">Multiplayer</span></div>
@@ -469,8 +481,10 @@ html{scroll-behavior:auto}
 <article class="work deck-card t-brown">
 <div class="develop"><img src="./img/w-ue5-d.webp" alt="" loading="lazy" /><img class="full" src="./img/w-ue5.webp" alt="" loading="lazy" /><span class="hint" aria-hidden="true">hover to develop</span></div>
 <div class="work-body">
-<div class="meta"><span class="no" aria-hidden="true">IV</span><span class="sr-only">[04]</span><span class="status">Last Signal</span></div>
-<h3>Unreal Engine 5 로 구현한 FPS 게임입니다. Level(Map)을 담당했습니다.</h3>
+<div class="meta"><span class="no" aria-hidden="true">IV</span><span class="sr-only">[04]</span><span class="status">UE5</span></div>
+<h3>Last Signal</h3>
+<p>Unreal Engine 5로 구현한 FPS 게임입니다. Level(Map)을 담당했습니다.</p>
+<div class="tags"><span class="tag">UE5</span><span class="tag">FPS</span><span class="tag">Level Design</span></div>
 <div class="btn-row"><a class="btn btn-sm btn-tone" href="https://youtu.be/dsxorL9Upec?si=FfETGv1tY-vy0uR9" target="_blank" rel="noopener noreferrer">YouTube에서 보기 ↗</a></div>
 </div>
 </article>
