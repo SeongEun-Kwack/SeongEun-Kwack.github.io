@@ -2,263 +2,306 @@
 name: 곽성은 포트폴리오 Hub
 description: 기획서 한 장에서 서비스 운영까지 — 게임 기획자 & PM 포트폴리오
 colors:
-  signal-red: "#e5484d"
-  signal-red-deep: "#c93a3e"
-  signal-red-strong: "#b0302f"
-  ink: "#0a0a0a"
-  graphite: "#6b6b6b"
-  paper: "#fafafa"
-  sheet: "#ffffff"
-  grid-line: "#e6e6e6"
-  crosshair: "#c2c2c2"
+  ground: "#f1f1f1"
+  ink: "#151517"
+  card: "#ffffff"
+  mute: "rgba(19,21,23,.64)"
+  purple-deep: "#451558"
+  purple-mid: "#74328e"
+  purple-pastel: "#fcf5ff"
+  blue-deep: "#134661"
+  blue-mid: "#1f6f99"
+  blue-pastel: "#e3f6ff"
+  green-deep: "#173f00"
+  green-mid: "#284415"
+  green-pastel: "#e9f6e6"
+  red-deep: "#5c080d"
+  red-mid: "#8c1d24"
+  red-pastel: "#ffe5e7"
+  orange-deep: "#5c1a00"
+  orange-mid: "#8a3a14"
+  orange-pastel: "#fff2ed"
+  magenta-deep: "#520040"
+  magenta-mid: "#7d1866"
+  magenta-pastel: "#ffecf8"
+  violet-deep: "#26005a"
+  violet-mid: "#3d1c8a"
+  violet-pastel: "#f0ecff"
+  brown-deep: "#5e3d0d"
+  brown-mid: "#83591d"
+  brown-pastel: "#fff6e4"
 typography:
   display:
-    fontFamily: "Pretendard Variable, Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Apple SD Gothic Neo, Noto Sans KR, sans-serif"
-    fontSize: "clamp(2.4rem, 5vw, 4.2rem)"
+    fontFamily: "Google Sans Flex, Inter Tight, Pretendard Variable, Pretendard, Noto Sans KR, system-ui, sans-serif"
+    fontSize: "clamp(48px, 8vw, 112px)"
     fontWeight: 700
-    lineHeight: 1.18
-    letterSpacing: "-0.03em"
+    lineHeight: 1
+    letterSpacing: "-0.04em"
+  accent:
+    fontFamily: "Instrument Serif, Georgia, serif"
+    fontSize: "clamp(52px, 7vw, 92px)"
+    fontWeight: 400
+    lineHeight: 1
+    letterSpacing: "-0.01em"
   headline:
-    fontFamily: "Pretendard Variable, Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Apple SD Gothic Neo, Noto Sans KR, sans-serif"
-    fontSize: "clamp(1.625rem, 2.8vw, 2.3rem)"
+    fontFamily: "Google Sans Flex, Inter Tight, Pretendard Variable, Pretendard, Noto Sans KR, system-ui, sans-serif"
+    fontSize: "clamp(22px, 2.4vw, 28px)"
     fontWeight: 700
-    lineHeight: 1.3
-    letterSpacing: "-0.03em"
+    lineHeight: 1.75
   title:
-    fontFamily: "Pretendard Variable, Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Apple SD Gothic Neo, Noto Sans KR, sans-serif"
-    fontSize: "1.25rem"
-    fontWeight: 600
-    lineHeight: 1.4
+    fontFamily: "Google Sans Flex, Inter Tight, Pretendard Variable, Pretendard, Noto Sans KR, system-ui, sans-serif"
+    fontSize: "clamp(28px, 3.4vw, 42px)"
+    fontWeight: 700
+    lineHeight: 1.1
     letterSpacing: "-0.02em"
   body:
-    fontFamily: "Pretendard Variable, Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Apple SD Gothic Neo, Noto Sans KR, sans-serif"
-    fontSize: "1rem"
+    fontFamily: "Pretendard Variable, Pretendard, Noto Sans KR, system-ui, sans-serif"
+    fontSize: "16px"
     fontWeight: 400
-    lineHeight: 1.7
+    lineHeight: 1.75
+  body-small:
+    fontFamily: "Pretendard Variable, Pretendard, Noto Sans KR, system-ui, sans-serif"
+    fontSize: "15px"
+    fontWeight: 400
+    lineHeight: 1.75
   label:
-    fontFamily: "JetBrains Mono, Pretendard Variable, Pretendard, ui-monospace, monospace"
-    fontSize: "0.75rem"
-    fontWeight: 500
-    lineHeight: 1.6
-    letterSpacing: "0.04em"
+    fontFamily: "Google Sans Flex, Inter Tight, Pretendard Variable, Pretendard, Noto Sans KR, system-ui, sans-serif"
+    fontSize: "13px"
+    fontWeight: 700
+    lineHeight: 1.75
+    letterSpacing: "0.06em"
 rounded:
-  none: "0px"
+  tile: "15px"
+  media: "22px"
+  entry: "26px"
+  card: "28px"
+  viewer: "32px"
+  chapter: "36px"
+  pill: "999px"
 spacing:
   xs: "8px"
-  sm: "16px"
-  unit: "24px"
-  card: "32px"
-  section-sm: "64px"
-  section: "96px"
+  sm: "12px"
+  md: "16px"
+  lg: "28px"
+  frame: "14px"
+  section: "104px"
+  content-max: "1200px"
 components:
-  button-primary:
-    backgroundColor: "{colors.signal-red-deep}"
-    textColor: "{colors.sheet}"
-    typography: "{typography.label}"
-    rounded: "{rounded.none}"
-    padding: "0 28px"
-    height: "48px"
-  button-primary-hover:
-    backgroundColor: "{colors.signal-red-strong}"
-  button-outline:
-    backgroundColor: "transparent"
+  button:
+    backgroundColor: "{colors.card}"
     textColor: "{colors.ink}"
-    typography: "{typography.label}"
-    rounded: "{rounded.none}"
-    padding: "0 28px"
-    height: "48px"
-  button-outline-hover:
-    textColor: "{colors.signal-red}"
-  card:
-    backgroundColor: "{colors.sheet}"
-    rounded: "{rounded.none}"
-    padding: "{spacing.card}"
+    typography: "{typography.body-small}"
+    rounded: "{rounded.pill}"
+    padding: "0 20px"
+    height: "44px"
+  button-ink:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.card}"
+    rounded: "{rounded.pill}"
+    padding: "0 20px"
+    height: "44px"
+  button-tone:
+    backgroundColor: "{colors.purple-deep}"
+    textColor: "{colors.card}"
+    rounded: "{rounded.pill}"
+    padding: "0 20px"
+    height: "44px"
+  button-tone-hover:
+    backgroundColor: "{colors.purple-mid}"
   tag:
-    backgroundColor: "transparent"
-    textColor: "{colors.graphite}"
-    rounded: "{rounded.none}"
-    padding: "5px 10px"
-  nav-cta:
-    backgroundColor: "transparent"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.none}"
-    padding: "7px 14px"
-  nav-cta-hover:
-    backgroundColor: "{colors.signal-red-strong}"
-    textColor: "{colors.sheet}"
+    backgroundColor: "{colors.purple-pastel}"
+    textColor: "{colors.purple-deep}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "3px 12px"
+  card-work:
+    backgroundColor: "{colors.card}"
+    rounded: "{rounded.chapter}"
+    padding: "{spacing.frame}"
+  card-chapter:
+    backgroundColor: "{colors.card}"
+    rounded: "{rounded.chapter}"
+  card-entry:
+    backgroundColor: "{colors.card}"
+    rounded: "{rounded.entry}"
+    padding: "14px 14px 20px"
+  card-folio:
+    backgroundColor: "{colors.purple-pastel}"
+    textColor: "{colors.purple-deep}"
+    rounded: "{rounded.card}"
+    padding: "22px"
+  card-folio-selected:
+    backgroundColor: "{colors.purple-deep}"
+    textColor: "{colors.card}"
+  viewer:
+    backgroundColor: "{colors.card}"
+    rounded: "{rounded.viewer}"
+    padding: "{spacing.frame}"
+  nav:
+    backgroundColor: "{colors.ground}"
+    height: "60px"
 ---
 
 # Design System: 곽성은 포트폴리오 Hub
 
 ## Overview
 
-**Creative North Star: "The Planner's Grid Notebook"**
+**Creative North Star: "The Duotone Playbook"**
 
-이 사이트는 기획자의 모눈 노트를 펼쳐 놓은 모양이다. 24px 점 격자가 종이 전체에 깔려 있고, 그 위에 흰 시트(카드)를 핀으로 꽂듯 올린다. 모서리마다 작은 십자 마커가 있다. 모노스페이스 인덱스(`[01]`, `// INTRO`)는 노트 여백의 메모 번호처럼 읽히고, 구조와 순서가 곧 사고 과정의 증거가 된다.
+잡지 인터뷰 카드를 한 장씩 넘겨 보는 플레이북이다. 레퍼런스는 Luma의 The Art of Hosting가 보여주는 에디토리얼 톤과, Return of the Obra Dinn의 1비트 디더링 질감이다. 연한 회색 바탕(#f1f1f1) 위에 흰색 둥근 카드가 쌓여 있다가 스크롤하면 제자리로 펼쳐진다. 카드마다 고유한 딥 톤과 파스텔 한 쌍을 가져서, 프로젝트가 곧 색으로 구분된다.
 
-밀도는 중간이다. 섹션 사이 여백은 넉넉하게(96px), 섹션 안의 정보는 촘촘하게 정리한다. 장식은 격자, 십자 마커, 인덱스 라벨 세 가지뿐이다. 색은 거의 무채색이고, 강조색 하나(Signal Red)가 "여기를 보라"는 표시 역할만 한다. 컴포넌트는 단단하고 확신 있게: 각진 모서리, 1px 선, 그림자 없음, hover에서는 빨간 선으로 분명하게 반응한다.
+질감은 세 겹이다. 가장 아래에 움직이는 필름 그레인 캔버스(`#grain`, z-index 0, 불투명도 .07)가 깔리고, 그 위에 지금 보고 있는 섹션의 색(`--tint`)을 따라 바뀌는 3px 점 디더 필드가 화면 아래쪽에서 올라온다. 스크린샷은 플로이드–스타인버그 1비트 듀오톤 WebP(`img/*-d.webp`)로 보여 주고, hover하거나 뷰어의 "원본 색으로 보기"를 누르면 원본 색 이미지가 드러난다. 질감은 늘 글자 뒤에 있고 글자 위로 올라오지 않는다.
 
-실제 스타일은 `index.html` 인라인 `<style>`에 있다. 루트의 `style.css`와 `script.js`는 이 페이지에 연결되지 않은 별도 자료이므로 디자인 근거로 쓰지 않는다.
+서체는 세 목소리다. Google Sans Flex가 제목과 라벨을, Instrument Serif 이탤릭이 강조 단어와 섹션 라벨을, Pretendard Variable이 한국어 본문을 맡는다. 모서리는 크게 둥글고(카드 26–36px) 버튼과 태그는 알약(999px)이다.
 
 **Key Characteristics:**
-- 24px 점 격자 배경과 최대 1200px 폭의 좌우 세로선 프레임
-- 카드 네 모서리의 십자 마커. hover 시 테두리와 함께 빨간색으로 바뀜
-- 모노스페이스 대문자 라벨로 인덱스, 기간, 태그, 내비게이션 표시
-- 모서리 0px, 그림자 없음, 1px 선으로만 구조 표현
-- 강조색은 Signal Red 하나
+- #f1f1f1 바탕, #151517 잉크, 흰 카드. 색은 카드별 톤 한 쌍에서만 나온다
+- 8개 톤 클래스(`.t-purple` 등)가 `--c`(딥) / `--c2`(미드) / `--p`(파스텔)를 공급
+- 큰 Instrument Serif 이탤릭 단어 + Google Sans Flex 제목의 섹션 헤드
+- 필름 그레인 + 섹션 색을 따라가는 3px 디더 필드 + 1비트 듀오톤 스크린샷
+- 카드 더미가 스크롤로 펼쳐지는 deck 모션, 항목마다 작은 gizmo 일러스트
 
 ## Colors
 
-종이 위 연필 선 같은 무채색 팔레트에 신호용 빨강 한 가지를 쓴다.
-
-### Primary
-- **Signal Red** (`signal-red`): 주목 지점을 알리는 유일한 강조색. 주요 버튼 배경, 활성 탭 밑줄, 인덱스 숫자(`[01]`), 기간 표기, eyebrow 라벨, hover 시 테두리·십자 마커·링크.
-- **Signal Red Deep** (`signal-red-deep`, CSS `--accent-text`): 빨간 **텍스트**와 흰 글자를 얹는 빨간 면(주요 버튼). 흰 바탕·Paper 위 4.5:1 이상.
-- **Signal Red Strong** (`signal-red-strong`, CSS `--accent-strong`): 주요 버튼·nav CTA hover 배경.
+무채색 바탕에 흰 카드를 올리고, 색은 카드 단위로 딥 톤과 파스텔 쌍으로만 들어온다.
 
 ### Neutral
-- **Ink** (`ink`): 제목과 본문 텍스트, 외곽선 버튼 테두리, 토스트 배경.
-- **Graphite** (`graphite`): 보조 설명, 내비게이션 기본 상태, 태그 텍스트, 캡션.
-- **Paper** (`paper`): 페이지 바탕. 반투명(92%)으로 sticky 내비 배경에도 쓰임.
-- **Sheet** (`sheet`): 카드, 스탯 셀, 인덱스 배지 등 종이 위에 올린 시트.
-- **Grid Line** (`grid-line`): 점 격자, 프레임 세로선, 섹션 구분선, 카드·태그 테두리.
-- **Crosshair** (`crosshair`): 십자 마커 기본색, eyebrow 앞 `//`, 리스트 대시(`—`).
+- **Ground** (`ground`, #f1f1f1): 페이지 바탕. sticky 내비 배경은 82% 불투명 + 10px blur.
+- **Ink** (`ink`, #151517): 본문·제목 글자, 잉크 버튼, 토스트 배경, 포커스 링, 텍스트 선택 배경.
+- **Mute** (`mute`, rgba(19,21,23,.64)): 보조 설명, 내비 기본 링크, 문서 설명.
+- **Card** (`card`, #ffffff): 카드·뷰어·버튼 바탕.
+
+### Tones (카드별 듀오톤)
+각 톤은 딥(`--c`), 미드(`--c2`), 파스텔(`--p`) 세 값이다. 프론트매터 키는 `{톤}-deep`, `{톤}-mid`, `{톤}-pastel`.
+- **Purple** (#451558 / #74328e / #fcf5ff): 히어로 뷰어, Highlight 1장, 기본 섹션 틴트.
+- **Blue** (#134661 / #1f6f99 / #e3f6ff): 문서 허브, Highlight 2장.
+- **Green** (#173f00 / #284415 / #e9f6e6), **Red** (#5c080d / #8c1d24 / #ffe5e7), **Orange** (#5c1a00 / #8a3a14 / #fff2ed), **Magenta** (#520040 / #7d1866 / #ffecf8), **Violet** (#26005a / #3d1c8a / #f0ecff), **Brown** (#5e3d0d / #83591d / #fff6e4): 개인 작업과 문서 폴리오에 한 장씩 배정.
+- 딥은 글자·채움·디더 점에, 미드는 라벨·번호·hover 채움에, 파스텔은 카드 헤더·이미지 바탕·태그 바탕에 쓴다.
+- 섹션 틴트(`--tint`)는 `data-tint`의 RGB 값이다: 보라 116,50,142 / 파랑 31,111,153 / 갈색 138,58,20 / 마젠타 125,24,102.
 
 ### Named Rules
-**The Readable Red Rule.** 밝은 Signal Red(#e5484d)는 선·테두리·십자 마커·밑줄·포커스 링 등 비텍스트 요소에만 쓴다. 글자색이나 흰 글자 뒤 배경에는 Signal Red Deep을 쓴다.
+**The Card Owns the Colour Rule.** 색은 카드가 하나의 톤 클래스를 골라 가져온다. 한 카드 안에서는 그 톤의 딥·미드·파스텔만 쓰고, 다른 톤을 섞지 않는다.
 
-**The One Signal Rule.** 빨강은 하나만, 표시 용도로만 쓴다. 넓은 면에 칠하는 건 주요 버튼과 nav CTA hover뿐이다. 두 번째 강조색을 들이지 않는다.
-
-**The Pencil Grey Rule.** 구조선은 모두 `grid-line` 한 단계로 통일한다. 선의 위계는 색 농도가 아니라 두께로 만든다 (기본 1px, 활성 탭 2px, 토스트 3px).
+**The Ink-on-Pastel Rule.** 파스텔 바탕 위 글자는 같은 톤의 딥(`--c`)이다. 미드(`--c2`)는 13px 이상 굵은 라벨과 큰 번호에만 쓴다. 보조 설명은 Mute.
 
 ## Typography
 
-**Display Font:** Pretendard Variable (with Pretendard, -apple-system, system-ui, Apple SD Gothic Neo, Noto Sans KR, sans-serif)
-**Body Font:** Pretendard Variable (같은 스택)
-**Label/Mono Font:** JetBrains Mono (한글 글리프는 Pretendard로 이어받음, ui-monospace 폴백)
+**Display Font:** Google Sans Flex (with Inter Tight, Pretendard Variable, Noto Sans KR, system-ui, sans-serif)
+**Accent Font:** Instrument Serif, 이탤릭 (with Georgia, serif)
+**Body Font:** Pretendard Variable (with Pretendard, Noto Sans KR, system-ui, sans-serif)
 
-**Character:** 한국어 우선의 단일 산세리프 Pretendard 하나로 제목과 본문을 모두 맡기고, 코드 에디터 느낌의 모노를 라벨에만 짝지었다. 본문은 사람이, 라벨은 시스템이 쓴 것처럼 보인다. Pretendard는 한글과 라틴을 한 서체로 함께 그려서 한국어 제목 안의 영문("PM", "Document Hub")도 같은 결로 이어진다. jsdelivr의 dynamic-subset CSS로 불러오며, 실패하면 OS 산세리프로 대체된다.
+**Character:** 라틴 제목은 기하학적인 Google Sans Flex, 그 사이에 손으로 쓴 듯한 세리프 이탤릭 단어("Portfolio", "01", 이메일 주소)가 끼어드는 잡지식 조합이다. 한국어 본문은 Pretendard가 맡아 라틴 서체와 같은 결로 이어진다. 폰트는 Google Fonts와 jsdelivr에서 불러오며 실패하면 system-ui로 대체된다.
 
-한국어 조판 규칙: 본문과 제목에 `word-break: keep-all`을 걸어 어절 중간에서 줄이 끊기지 않게 하고(긴 URL을 위해 `overflow-wrap: break-word`), 제목은 `text-wrap: balance`, 문단과 리스트는 `text-wrap: pretty`로 맞춘다. 한글은 라틴보다 자간을 좁게(-0.03em), 행간은 넓게(제목 1.18–1.3, 본문 1.7) 잡는다.
+한국어 조판: `body`에 `word-break: keep-all`, `overflow-wrap: break-word`를 걸어 어절 중간에서 끊지 않는다. 본문 행간은 1.75다.
 
 ### Hierarchy
-크기는 `:root`의 `--fs-*` 토큰 9단계만 쓴다. 리터럴 rem 값이나 인라인 font-size는 쓰지 않는다.
-- **Display** `--fs-display` (700, clamp 2.4–4.2rem, 1.18, -0.03em): 히어로 직함("게임 기획자 & PM") 전용.
-- **Headline** `--fs-headline` (700, clamp 1.625–2.3rem, 1.3, -0.03em): 섹션 제목과 히어로 태그라인.
-- **Title** `--fs-title` (600, 1.25rem, 1.4, -0.02em): 카드 제목, 문서 뷰어 제목, 푸터 이름.
-- **Lead** `--fs-lead` (400, 1.125rem, 1.75, 최대 40em): 히어로 소개.
-- **Body** `--fs-body` (400, 1rem, 1.7): 기본 본문.
-- **Small** `--fs-small` (400, 0.9375rem, 1.65): 문서 설명(40em), 경력 역할과 리스트.
-- **Label Large** `--fs-label-lg` (500, 0.8125rem, 0.02–0.03em, 모노): 내비게이션, 탭, 버튼, 푸터 링크, 토스트, 로고.
-- **Label** `--fs-label` (500, 0.75rem, 0.02–0.04em, 모노, 대문자): eyebrow, 태그, 기간, 캡션, 좌표, 스탯 라벨, compact 버튼.
-- **Stat** `--fs-stat` (600, 1.5rem, 모노, Signal Red): 스탯 숫자.
+- **Display** (700, clamp 48–112px, 1, -0.04em): 히어로 이름. 그 안의 강조 단어는 Instrument Serif 이탤릭 400, 자간 0.
+- **Accent** (Instrument Serif 이탤릭 400, clamp 52–92px, 1, -0.01em): 섹션 헤드의 큰 단어(`.bl`). 작게는 카드 번호(30–48px)와 이메일 주소(clamp 28–52px)에도 쓴다.
+- **Headline** (700, clamp 22–28px): 섹션 `h2`, 문서 카드 제목(22px), 개인 작업 제목(clamp 22–30px).
+- **Title** (700, clamp 28–42px, 1.1, -0.02em): Highlight 챕터 제목.
+- **Body** (Pretendard 400, 16px, 1.75): 기본 본문. 히어로 소개(`.lead`)는 18px.
+- **Body Small** (400–600, 15px, 1.75): 설명 문장, 버튼 글자, 매니페스트 항목. 항목 노트는 14.5px.
+- **Label** (Google Sans Flex 700, 13px, 0.06em): 상태 라벨, 폴리오 종류, 챕터 기간, 태그(Pretendard 600).
 
 ### Named Rules
-**The 12px Floor Rule.** 화면에 보이는 글자는 0.75rem(12px) 아래로 내려가지 않는다. 라벨을 조용하게 만들고 싶으면 크기를 줄이지 말고 Graphite 색, 가는 자간, 대문자 모노로 낮춘다.
+**The Three Voices Rule.** 제목·라벨은 Google Sans Flex, 강조 단어·번호·섹션 라벨은 Instrument Serif 이탤릭, 한국어 문장은 Pretendard다. 서체를 더 들이지 않는다.
 
-**The Token Scale Rule.** 글자 크기는 `--fs-*` 토큰으로만 지정한다. 새 크기가 필요하면 값을 직접 쓰지 말고 기존 단계 중에서 고른다.
-
-**The Margin Note Rule.** 인덱스, 기간, 분류, 동작 이름처럼 시스템이 매기는 정보는 모노 대문자로 쓴다. 문장과 설명은 산세리프로 쓴다. 이 둘을 섞지 않는다.
+**The Serif Is a Highlight Rule.** 세리프 이탤릭은 화면당 몇 군데의 큰 단어와 번호에만 쓴다. 본문과 설명 문장에는 쓰지 않는다.
 
 ## Layout
 
-- **프레임:** 최대 1200px 중앙 컬럼. 좌우를 `grid-line` 1px 세로선으로 닫아 노트 한 장의 경계를 만든다. 안쪽 여백은 24px.
-- **배경:** `body` 전체에 24px 간격의 1px 점 격자 (radial-gradient).
-- **리듬:** 기본 단위 24px. 그리드 gap 24px, 카드 패딩 32px, 섹션 패딩 96px(작은 섹션 64px). 섹션 사이는 위쪽 1px 구분선.
-- **그리드:** 히어로는 1.1fr / 0.9fr 2열. 경력은 1fr / 1fr 2열. 개인 작업은 Work Log(아래 Components) 한 장에 행을 쌓는다.
-- **반응형:** 1024px 이하에서 히어로 1열, 임베드 높이 축소. 768px 이하에서 경력 그리드 1열, 내비는 CTA만 남김. 640px 이하에서 푸터 좌측 정렬, 임베드 400px.
-- **Sticky 내비:** 높이 64px, 92% 불투명 Paper + 6px blur, 하단 1px 선.
+- **프레임:** `.wrap` 최대 1200px 중앙 컬럼. 좌우 여백 clamp(20px, 4vw, 40px).
+- **리듬:** 섹션 패딩 104px(위아래). 히어로는 64px / 96px. 카드 사이 간격은 챕터 56px, 작업 28px, 항목 18px, 폴리오·프로젝트 16·12px. 카드 안쪽 틈은 14px(이미지를 카드 테두리 안쪽에 앉히는 프레임), 챕터 본문은 28–32px.
+- **정렬:** 히어로와 섹션 헤드는 가운데 정렬, 카드 안 본문은 왼쪽 정렬.
+- **그리드:** 히어로는 1fr / 1.1fr 2열. 폴리오 4열, 프로젝트 선택 4열, 항목은 `repeat(auto-fit, minmax(240px, 1fr))`, 개인 작업 카드는 1fr / 1.1fr 2열.
+- **반응형:** 1024px 이하 히어로 1열. 900px 이하 폴리오 2열. 820px 이하 작업 카드 1열. 768px 이하 내비는 CTA만 남기고 PDF 임베드를 안내 문구로 대체. 560px 이하 프로젝트 선택 2열, 매니페스트 1열.
+- **Sticky 내비:** 최소 높이 60px, 82% 불투명 Ground + 10px blur. 앵커 이동 시 `scroll-padding-top: 72px`.
+- **스택:** 그레인 캔버스(fixed, z-index 0) → 디더 필드(`body::before`, fixed, z-index 0) → 콘텐츠(`.wrap`, section, z-index 1) → 내비(100) → 토스트(300).
 
 ## Elevation & Depth
 
-평면 시스템이다. 깊이는 그림자가 아니라 "격자 종이 위에 올린 흰 시트"라는 색 차이(Paper → Sheet)와 1px 테두리로만 표현한다. 스크린샷 뷰어도 프레임 없이 격자 위에 바로 놓인다.
+깊이는 회색 바탕과 흰 카드의 대비, 그리고 hover·선택 시 카드가 위로 떠오르는 움직임으로 만든다. 그림자는 있어도 넓고 옅다.
 
-예외는 토스트 하나다. 화면 위에 잠깐 떠 있는 알림이라 약한 그림자(`0 4px 16px rgba(0,0,0,0.15)`)를 쓴다.
+### Shadow Vocabulary
+- **Viewer glow** (`box-shadow: 0 20px 60px -30px rgba(var(--tint), .55)`): 스크린샷 뷰어 카드 아래에 섹션 틴트색으로 퍼지는 빛.
+- **Project chip** (`box-shadow: 0 10px 30px -18px rgba(0,0,0,.35)`): 프로젝트 선택 카드.
+- **Lift** (`transform: translateY(-6px) rotate(-1deg)` 안팎): hover. 선택 상태는 `-8px`(프로젝트) 또는 `-10px`(폴리오).
 
 ### Named Rules
-**The Flat Sheet Rule.** 콘텐츠 표면에는 그림자를 쓰지 않는다. 레이어가 필요하면 Sheet 배경과 `grid-line` 테두리로 분리한다. 그림자는 일시적으로 떠 있는 요소(토스트)에만 허용한다.
+**The Soft Lift Rule.** 그림자는 큰 blur와 음수 spread로 옅게 깔고, 가장자리가 또렷한 오프셋 그림자는 쓰지 않는다. 위계는 그림자보다 떠오름과 톤 반전으로 보인다.
+
+**The Texture Stays Behind Rule.** 그레인, 디더 필드, 해치는 글자 뒤에만 둔다. 그레인은 `pointer-events: none`, z-index 0 캔버스이고 콘텐츠는 모두 z-index 1 이상이다.
 
 ## Shapes
 
-모든 모서리는 직각(0px)이다. 둥근 모서리는 어디에도 없다. 형태 언어는 세 가지다.
-- **1px 직선 테두리**: 카드, 태그, 버튼, 임베드 프레임.
-- **십자 마커**: 카드 각 모서리 바깥 6px 지점에 12×12px 십자. 제도 용지의 재단 표시처럼 시트의 위치를 알려준다.
-- **텍스트 기호**: `//` (eyebrow 접두), `[01]` (인덱스 괄호), `—` (리스트 불릿), `↗ ↓` (외부 링크·다운로드).
+형태는 크게 둥글고 부드럽다.
+- **카드 반경 위계:** 챕터·작업·임베드 카드 36px(`.chapter`, `.work`, `.letter`), 뷰어·문서 패널 32px, 폴리오 28px, 항목 26px, 프로젝트 칩·이미지 프레임 22–24px, 시트 20px, gizmo 18px, 이미지 15px. 안쪽 요소는 바깥 반경에서 틈(14px)만큼 줄인다.
+- **알약(999px):** 버튼, 태그, 토스트, 힌트 배지, 컬러 토글, 비용 막대.
+- **원(50%):** 컨트롤 버튼(44×44), 폴리오 씰(48px).
+- **디더 패턴:** 3px 간격 점(`radial-gradient(var(--c) .9px, transparent 1.1px)`)이 꽉 찬 면, 135° 1px 해치(`repeating-linear-gradient`)가 비었음·대비를 나타낸다. 채움은 점, 빈 칸은 점선·해치.
+- **듀오톤 이미지:** 스크린샷과 작업 이미지는 1비트 디더(`-d.webp`) 상태가 기본이고 원본 색(`.full`)은 크로스페이드로 드러난다(.6–.8s).
 
 ## Components
 
 ### Buttons
-단단하고 확신 있게. 높이 48px의 직각 블록에 모노 대문자 라벨을 넣는다.
-- **Shape:** 직각 (0px), 1px 테두리.
-- **Primary:** Signal Red Deep 배경 + 흰 텍스트, 좌우 28px. 페이지당 1–2개만 (예: "라이브 문서 열람하기").
-- **Hover:** 배경이 Signal Red Strong으로 바뀜, 160ms ease-out.
-- **Focus:** 모든 링크·버튼·탭에 2px Signal Red 외곽선, 2px 간격, 직각.
-- **Outline:** 투명 배경 + Ink 테두리·텍스트. hover 시 테두리는 Signal Red, 텍스트는 Signal Red Deep. 문서·영상 액션("PDF 다운로드 ↓", "구글 슬라이드 원본 ↗", "YouTube에서 보기 ↗")에는 `.btn-sm` 변형(38px 높이, `--fs-label`, 좌우 16px)을 쓴다. 인라인 스타일로 크기를 덮어쓰지 않는다.
-- **Group:** 버튼 간격 16px, 줄바꿈 허용.
+- **Shape:** 알약 999px, 최소 높이 44px, 좌우 20px(`.btn-sm`은 16px, 14px 글자). 1px 테두리 rgba(19,21,23,.16). Pretendard 600 15px.
+- **Default:** 흰 바탕 + 잉크 글자. hover 시 1px 올라가며 테두리가 잉크로.
+- **Ink:** 잉크 채움 + 흰 글자. hover #333. 페이지의 핵심 행동 1–2개.
+- **Tone:** 카드 톤 `--c` 채움 + 흰 글자, hover `--c2`. 카드 안의 문서·링크 버튼.
+- **Focus:** 모든 포커스 가능 요소에 2px 잉크 외곽선, 간격 3px.
 
 ### Chips (Tags)
-- **Style:** 투명 배경, `grid-line` 1px 테두리, Graphite 모노 대문자 0.75rem, 패딩 5px 10px, 간격 8px.
-- **State:** hover 시 테두리·텍스트가 Signal Red로 바뀜. 선택 상태는 없음 (분류 표시 전용).
+- **Style:** 톤 파스텔 바탕, 딥 톤 글자, Pretendard 600 13px, 알약, 패딩 3px 12px, 간격 8px. 톤 클래스가 없으면 #e8e8e8 + 잉크.
+- **State:** 분류 표시 전용. 선택 상태 없음.
 
-### Cards / Containers (Blueprint Card)
-- **Corner Style:** 직각 + 네 모서리 십자 마커.
-- **Background:** Sheet.
-- **Shadow Strategy:** 없음 (Flat Sheet Rule).
-- **Border:** `grid-line` 1px. hover 시 테두리와 십자 마커가 함께 Signal Red로 바뀜 (160ms).
-- **Internal Padding:** 32px.
-- 카드 안 미디어(16:9)는 hover 시 1.02배 확대 (300ms).
+### Cards / Containers
+- **Corner Style:** 26–36px(Shapes 참고).
+- **Background:** 흰색. 헤더 띠·이미지 바탕·폴리오는 톤 파스텔, 선택·hover 강조는 딥 톤 채움.
+- **Shadow Strategy:** 기본 없음. 뷰어만 Viewer glow.
+- **Border:** 없음. 항목 카드(`.entry`)만 1px #ececec.
+- **Internal Padding:** 이미지가 있는 카드는 14px 프레임, 챕터 본문은 28–32px, 폴리오 22px, 문서 패널 24px, Letter 40px.
 
 ### Navigation
-- **Style:** 왼쪽에 모노 로고 `KWACK_SEONGEUN.` (마침표만 Signal Red), 오른쪽에 `[01] INTRO` 형식의 모노 대문자 0.8125rem 링크(간격 28px).
-- **States:** 기본 Graphite, hover Signal Red. CTA("EMAIL ✉")는 Ink 1px 테두리 박스이고, hover 시 Signal Red로 채워지며 텍스트는 흰색.
-- **Mobile (≤768px):** 섹션 링크를 숨기고 CTA만 남긴다.
-
-### Document Tabs
-- **Style:** 모노 대문자 0.8125rem 텍스트 탭, 배경 없음. 탭 바 아래 `grid-line` 1px. 인덱스 `[01]`은 Signal Red.
-- **States:** 기본 Graphite, hover Ink, 활성 Ink + Signal Red 2px 밑줄.
-- 탭 아래에는 제목/설명/액션 헤더와 임베드 프레임(1px 테두리, 640 → 480 → 400px)이 온다.
+- **Style:** 왼쪽 로고(Google Sans Flex 700 17px, 이탤릭 세리프 한 글자 19px), 오른쪽 링크(Google Sans Flex 14px, 간격 22px). 기본 Mute, hover Ink. 마지막 항목은 `.btn` 알약 CTA.
+- **Mobile (≤768px):** CTA만 남긴다.
 
 ### Screenshot Viewer (Signature)
-프로젝트별로 묶은 화면 뷰어. 위에서 아래로 세 층으로 쌓는다.
-- **프로젝트 칩**: 킹덤스토리 / 러브레시피 / OTT MOA / 한입만 줄래?. 모노 라벨과 장수(Graphite)를 쓰고, 현재 프로젝트 칩은 Ink 테두리와 Sheet 배경. 누르면 그 프로젝트의 첫 장으로 이동한다.
-- **스테이지**: Sheet 배경과 1px 테두리. 높이 400 → 360 → 320px. 이미지는 `contain`으로 넣고, 전환은 400ms 크로스페이드(expo ease-out).
-- **하단 바**: 왼쪽에 `[07/11] 캡션` 모노 캡션(숫자는 tabular), 오른쪽에 44×44 정사각 버튼 3개(이전 / 일시정지·재생 / 다음). 버튼은 1px 세로선으로 나뉘는 세그먼트이고 아이콘은 인라인 SVG.
+듀오톤 인터뷰 카드. 흰 32px 카드 안에 16:10 스테이지(22px 반경, 파스텔 바탕)를 앉힌다.
+- **스테이지:** 이미지는 `contain`. 슬라이드 전환은 .5s 크로스페이드. 디더 이미지 위에 원본(`.full`)이 겹쳐 있다가 `.show-color`일 때 드러난다.
+- **하단 바:** `[번호] 캡션`(번호는 Google Sans Flex, `--c2`), 원형 컨트롤 44px 3개(`--p` 바탕 / `--c` 글자, hover·눌림 시 반전), "원본 색으로 보기" 알약 토글(눌리면 "디더링으로 보기").
+- **프로젝트 선택:** 4열 흰 22px 칩(이미지 4:3 + 딥 톤 제목 + 장수). 선택은 3px 딥 톤 외곽선과 -8px 상승, hover는 -6px와 -1.5° 기울기.
 
-5초마다 자동으로 넘기고, 스테이지에 마우스를 올리거나 탭이 숨겨지면 멈춘다. reduced-motion에서는 처음부터 정지 상태다. JS가 없으면 첫 장만 보인다.
+### Folio Tabs
+문서 허브의 선택기. 28px 파스텔 카드(최소 높이 210px)에 큰 세리프 번호(48px), 700 16px 제목, 하단 종류 라벨, 오른쪽 위 48px 원형 씰. 선택되면 딥 톤으로 반전하고 -10px 올라가며 패널이 `unfold`(.5s)로 펼쳐진다. 임베드 시트는 높이 680px, 반경 20px.
 
-### Hero Spec List
-히어로 소개를 노트의 사양표처럼 정리한 정의 목록. 각 행은 1px `grid-line`으로 나눈다. 왼쪽 열(7.5em)에는 모노 라벨을 `accent-text`로, 오른쪽 열에는 `fs-small` Graphite 문장을 둔다. 핵심 성과만 Ink 600으로 강조한다. 640px 이하에서는 한 열로 쌓는다.
+### Highlight Chapters & Gizmos
+톤 하나가 챕터 하나를 맡는다. 36px 흰 카드의 헤더는 파스텔 바탕 + 딥 톤 글자(제목은 Title 크기, 세리프 이탤릭 번호 포함), 본문에 항목 카드(26px)를 auto-fit 그리드로 둔다. 항목마다 136px 높이 gizmo 일러스트가 있고, 스크롤로 진입(`.in`)하면 움직인다.
+- 탑과 계단을 오르는 말, 보상 별이 하나씩 켜지는 현상금 카드, 16 vs 16 군대 격자, 하나씩 점이 차오르는 TV, 도장이 찍히는 스탬프, 비용 막대가 32%까지 줄어드는 바, 빈 칸이 채워지는 필름 릴.
+- 색은 챕터의 `--c`, `--p`만 쓴다. 채움은 3px 점 디더, 빈 곳은 점선 또는 해치.
 
-### Career Entry
-모노 Signal Red 기간(`2024.12 — 2026.04`) → Title 회사명 → Graphite 역할 → `—` 불릿 리스트 → 태그 그룹. 리스트 항목의 세부 설명은 `//` 접두로 한 줄 내려 쓴다.
+### Work Cards
+36px 흰 카드, 2열(이미지 / 본문). 이미지(16:10, 24px)는 디더 상태로 시작해 카드 hover·focus-within에 원본 색으로 바뀌고, 오른쪽 아래 "hover" 힌트 배지는 사라진다. 본문은 세리프 이탤릭 번호(30px) + 상태 라벨 → 딥 톤 제목 → Mute 설명 → 태그 → 톤 버튼.
+
+### Deck Motion
+`.deck.is-gathered`일 때 카드들이 한 더미로 모여(`--dx`, `--dy`, `--r`) 있다가, 화면에 들어오면 .6–.9s `cubic-bezier(.2,.7,.2,1)`로 자리를 찾아 펼쳐진다. 섹션과 챕터는 `.reveal`(opacity + 18px 상승, .7s)로 등장한다.
 
 ### Toast
-화면 오른쪽 아래 24px. Ink 배경, 흰 모노 0.8125rem, 왼쪽에 3px Signal Red 띠. 아래에서 12px 올라오며 200ms에 나타난다.
-
-### Work Log (개인 작업)
-노트의 작업 일지처럼 Blueprint Card 한 장 안에 작업을 행으로 쌓고, 행 사이는 1px `grid-line`으로 나눈다. 각 행은 3열이다.
-- **메타 열(9em)**: 모노 `[01]` 인덱스와, 필요할 때만 Graphite 상태 라벨(예: 제작 중).
-- **본문 열**: Title 크기 제목 → `fs-small` Graphite 설명(최대 40em) → 태그 → `.btn-sm` 링크.
-- **미디어 열(최대 22rem)**: `.has-media` 행에 16:9 프레임을 둔다. 세로 화면은 `.is-contain`으로 잘리지 않게 넣는다. 이미지가 없으면 `.is-pending`(점 격자 바탕 + 모노 `[준비중]` 배지)로 자리를 지킨다.
-
-반응형: 900px 이하에서 미디어가 본문 아래로 내려가고, 640px 이하에서는 메타가 한 줄로 바뀌며 한 열로 쌓는다.
-
-### Contact Close
-페이지의 마지막 장면. 개인 작업과 푸터 사이(`#contact`)에 Blueprint Card 한 장을 전체 폭으로 둔다. 보이는 제목 없이(스크린리더용 `sr-only` h2 "연락처"만) 왼쪽에 모노 이메일 주소(Title 크기, 하단 `grid-line` 1px 밑줄, hover 시 Signal Red), 오른쪽 아래 정렬로 액션 3개: 메일 보내기 ↗(Primary, `mailto:`), 주소 복사(Outline, `copyEmail()` 토스트), 경력기술서 PDF ↓(Outline, 다운로드). 버튼은 48px 높이. 900px 이하에서 한 열로 쌓고 480px 이하에서는 버튼이 전체 폭을 차지한다.
+화면 아래 가운데, 잉크 알약, 흰 글자 14px. 아래에서 20px 올라오며 .25s에 나타난다.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** 새 섹션은 `// EYEBROW` → Headline → Graphite 설명 순서로 시작하고, 섹션 사이에는 1px `grid-line` 구분선과 96px 여백을 둔다.
-- **Do** 모든 인덱스와 순번을 `[01]` 모노 형식으로 쓰고, 숫자는 Signal Red로 칠한다.
-- **Do** 새 카드는 Blueprint Card(Sheet 배경, 1px 테두리, 십자 마커 4개, 32px 패딩)로 만들고 hover 반응을 똑같이 맞춘다.
-- **Do** 모든 상태 전환은 160ms ease-out으로 맞춘다 (등장 효과 320ms, 토스트 200ms).
-- **Do** 외부 링크에는 `↗`, 다운로드에는 `↓` 기호를 라벨 끝에 붙인다.
-- **Do** 새 모션에는 `prefers-reduced-motion` 대응을 함께 넣는다.
+- **Do** 새 카드는 하나의 톤 클래스(`.t-*`)를 달고 `--c`, `--c2`, `--p`만으로 색을 낸다. 흰 카드, 26–36px 반경, 14px 프레임 틈을 지킨다.
+- **Do** 섹션은 큰 세리프 이탤릭 단어 → Google Sans Flex `h2` → 가운데 정렬 Mute 설명 순서로 연다.
+- **Do** 이미지는 1비트 듀오톤(`-d.webp`)을 기본으로 두고 원본 색 이미지를 hover 또는 토글로 드러낸다.
+- **Do** 채움은 3px 점 디더, 비움은 점선·해치로 표현한다. 질감 요소는 글자 뒤(z-index 0)에 둔다.
+- **Do** 새 모션에는 `prefers-reduced-motion` 대응을 함께 넣는다. deck 더미, gizmo, 전환이 모두 꺼지거나 즉시 완료된다.
+- **Do** 터치 대상은 44px 이상(버튼, 컨트롤, 토글)으로 둔다.
 
 ### Don't:
-- **Don't** 모서리를 둥글게 만들지 않는다. 모든 표면과 컨트롤은 0px이다.
-- **Don't** 콘텐츠 카드나 버튼에 그림자를 넣지 않는다.
-- **Don't** Signal Red 외에 두 번째 강조색이나 그라데이션을 들이지 않는다.
-- **Don't** 설명 문장을 모노체로, 인덱스·라벨을 산세리프로 쓰지 않는다 (Margin Note Rule).
-- **Don't** 연결되지 않은 `style.css`의 값(검정·흰색 반전 변수, `#a40000` 계열)을 이 시스템의 토큰으로 가져오지 않는다.
+- **Don't** 그레인이나 디더 필드를 글자 위에 올리거나 `pointer-events`를 받게 하지 않는다.
+- **Don't** 한 카드에 두 개 이상의 톤을 섞지 않는다. 톤 밖의 새 강조색을 들이지 않는다.
+- **Don't** 모서리를 뾰족하게 하지 않는다. 카드는 26px 이상, 버튼·태그는 알약이다.
+- **Don't** 오프셋이 또렷한 하드 섀도를 쓰지 않는다.
+- **Don't** 세리프 이탤릭을 본문 문장에 쓰지 않는다. Google Sans Flex, Instrument Serif, Pretendard 외의 서체를 더하지 않는다.
+- **Don't** 연결되지 않은 `style.css`와 `script.js`의 값을 이 시스템의 토큰으로 가져오지 않는다.
