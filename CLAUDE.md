@@ -15,7 +15,7 @@
 1. 히어로(#Intro): 한 줄 소개 + 경력 요약 + 프로젝트별 스크린샷 뷰어
 2. 기획 문서 원본(#doc-hub): 경력기술서·역기획서·컨셉 기획서 PDF 뷰어 (탭, 비활성 탭 지연 로딩)
 3. 대표 이력(#highlight): 〈킹덤스토리〉(소프트닉스), 〈OTT 서비스〉(SJMNC)
-4. 개인 작업(#recent): Heirloom Roll, Project QUIT, Project HBG, Last Signal(UE5)
+4. 개인 작업(#recent): Heirloom Roll, Project QUIT, Project HBG, Last Signal(UE5), A&M(HTML 게임, `play/array-merge.html`)
 5. 연락처(#contact) + 푸터
 
 개선 방향(검토 중): 히어로에 대표 성과 수치, 프로젝트 카드를 "문제 → 내 역할 → 결과" 흐름으로

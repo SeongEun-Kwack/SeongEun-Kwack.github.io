@@ -1,0 +1,1959 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Array &amp; Merge V.1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: hushed, ritual, moonlit puzzle
+   IDEA: a tabletop diorama of a ruined chapel floating in the dark, played like a board game
+   PICTURE: the full-screen low-res 3D diorama is the board itself
+   COLOUR and TYPE: night navy ground, cyan window light, warm lantern amber, faction colours on stones; Silkscreen + Noto Sans KR
+   LAYOUT: thin HUD bars top and bottom, forecast card floats, overlays centred */
+:root{color-scheme:dark;--bg:#05080e;--ink:#e6eef8;--dim:#8ea3b8;--panel:rgba(10,16,26,.86);--line:#24364a;--act:#5fd0ff;--cap:#ff5548;--mat:#ffd166;--amber:#ffb45e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+#c{position:fixed;inset:0;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none;display:block}
+.vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.65))}
+.px{font-family:Silkscreen,monospace;letter-spacing:.02em}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{min-height:44px;padding:0 18px;border:2px solid var(--line);background:var(--panel);border-radius:4px;box-shadow:0 3px 0 #000}
+.btn:hover:not(:disabled){border-color:var(--act)}.btn:focus-visible,.fac:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.main{background:#12324a;border-color:var(--act);color:#dff6ff}
+#hud{position:fixed;inset:0;pointer-events:none}
+#hud>*{pointer-events:auto}
+.top{position:absolute;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;width:min(900px,calc(100% - 20px))}.top .mid{order:-1}
+.pl{flex:1 1 0;display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--panel);border:2px solid var(--line);border-radius:4px;transition:border-color .2s}
+.pl i{width:14px;height:14px;background:var(--fc);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);flex:none}
+.pl b{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl span{margin-left:auto;font-family:Silkscreen,monospace;font-size:16px;color:var(--fc)}
+.pl.on{border-color:var(--fc);box-shadow:0 0 0 1px var(--fc),0 0 18px -4px var(--fc)}
+.pl.out{opacity:.35;text-decoration:line-through}
+.mid{text-align:center;flex:none;padding:0 4px}
+#turn{font-family:Silkscreen,monospace;font-size:15px;white-space:nowrap}
+#status{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 52px);left:50%;transform:translateX(-50%);font-size:13px;color:var(--dim);white-space:nowrap;pointer-events:none;background:rgba(5,8,14,.7);padding:2px 10px;border-radius:3px}
+.bot{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:flex-end;gap:10px}
+.side{display:flex;flex-direction:column;gap:8px}
+#fc{position:absolute;right:max(12px,env(safe-area-inset-right));top:96px;width:min(280px,calc(100% - 24px));padding:10px 12px;background:var(--panel);border:2px solid var(--line);border-left:4px solid var(--act);border-radius:4px;display:flex;flex-direction:column;gap:3px;font-size:13px;pointer-events:none}
+#fc b{font-size:14px}.bad{color:var(--cap)}.big{font-size:15px;font-weight:700}.win{color:#8dffb0;font-weight:700}.cap{color:#ff9f8c}.warn{color:var(--mat)}.dim{color:var(--dim)}
+#toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.96);background:#0b1422;border:2px solid var(--mat);padding:10px 16px;border-radius:4px;opacity:0;transition:.18s;pointer-events:none;max-width:min(420px,90vw);text-align:center;font-size:14px;box-shadow:0 4px 0 #000}
+#toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.ov{position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:linear-gradient(180deg,rgba(5,8,14,.15),rgba(5,8,14,.6))}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:6px;padding:26px 26px 22px;max-width:560px;width:100%;text-align:center;box-shadow:0 6px 0 #000}
+h1{margin:0;font-family:Silkscreen,monospace;font-weight:700;font-size:clamp(34px,7vw,56px);line-height:1.02;text-wrap:balance;color:#e9f6ff;text-shadow:0 3px 0 #0a3550,0 0 30px rgba(95,208,255,.35)}
+h1 em{font-style:normal;color:var(--amber)}
+h1 .ver{display:inline-block;margin-left:8px;padding:2px 6px;font-size:.22em;line-height:1.2;vertical-align:top;border:1px solid var(--act);border-radius:3px;color:var(--act);text-shadow:none}
+h2{margin:0 0 6px;font-size:22px}
+.sub{color:var(--dim);margin:10px 0 22px}
+#s-title{place-items:end center;padding-bottom:max(48px,env(safe-area-inset-bottom))}
+#s-title .card{background:transparent;border:0;box-shadow:none}
+#fList{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:10px;margin:18px 0 6px}
+.fac{border:2px solid var(--line);background:#0c1522;border-radius:4px;padding:14px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:44px}
+.fac:hover{border-color:var(--fc);background:color-mix(in srgb,var(--fd) 40%,#0c1522)}
+.fac i{width:34px;height:38px;background:linear-gradient(var(--fc) 55%,var(--fd) 55%);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.fac b{font-size:16px}.fac small{font-size:12px;color:var(--dim);line-height:1.3}
+#eTitle{font-family:Silkscreen,"Noto Sans KR",monospace;font-size:44px;margin:0}
+#eTitle.win{color:#8dffb0}#eTitle.bad{color:var(--cap)}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+#help{position:fixed;inset:0;background:rgba(3,6,10,.7);display:grid;place-items:center;padding:20px}
+#help .card{text-align:left;max-height:86vh;overflow:auto}
+#help ul{padding-left:18px;margin:8px 0}#help li{margin:4px 0}
+#help kbd{font-family:Silkscreen,monospace;border:1px solid var(--line);padding:0 5px;border-radius:3px}
+
+.nm{display:flex;flex-direction:column;line-height:1.2;overflow:hidden}.nm small{font-size:11px;color:var(--dim);white-space:nowrap}
+
+#tug{width:100%;height:6px;margin-top:4px;background:var(--c1,#e0483e);position:relative;border-radius:1px}
+
+#menuBtn{flex:none;width:44px;padding:0}
+#menu{position:absolute;right:max(10px,env(safe-area-inset-right));top:calc(max(10px,env(safe-area-inset-top)) + 64px);display:flex;flex-direction:column;gap:6px}
+.passwrap{position:relative;display:flex;flex-direction:column;align-items:center}
+#passHint{position:absolute;bottom:calc(100% + 8px);white-space:nowrap;background:#0b1422;border:2px solid var(--mat);padding:4px 10px;border-radius:3px;font-size:13px}
+#pass{min-width:150px;min-height:60px;font-size:18px}#pass kbd{font-size:11px;border:1px solid var(--line);padding:0 4px;margin-left:6px;border-radius:2px}
+.copy{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));font-size:11px;color:var(--dim)}
+.sec{display:flex;flex-direction:column;gap:2px;padding:4px 0 4px 8px;border-left:2px solid var(--line)}
+.sec.solid{border-left:2px solid var(--cap)}.sec.dashed{border-left:2px dashed var(--act)}.sec small{color:var(--act);font-size:11px}
+.et{margin:6px auto 0;border-collapse:collapse;font-size:14px}.et th,.et td{padding:4px 10px;text-align:right;border-bottom:1px solid var(--line)}.et td small{display:block;font-size:11px;color:var(--dim)}.et th:first-child{text-align:left}
+
+#s-faction .card{max-width:760px;max-height:94vh;overflow:auto}
+.fac.sel,.map.sel{border-color:var(--act);box-shadow:0 0 0 2px var(--act) inset}
+#rList{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.rule{border:2px solid var(--line);background:#0c1522;border-radius:4px;padding:10px;display:flex;flex-direction:column;gap:2px;min-height:44px}.rule:hover{border-color:var(--act)}.rule.sel{border-color:var(--act);box-shadow:0 0 0 2px var(--act) inset}.rule small{font-size:12px;color:var(--dim)}
+#mList{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:8px}
+.map{border:2px solid var(--line);background:#0c1522;border-radius:4px;padding:10px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.map:hover{border-color:var(--act)}.map svg{width:84px;height:64px}.map .ok{fill:#7f95a8}.map .bk{fill:#2a3542}
+.map b{font-size:14px}.map small{font-size:11px;color:var(--dim)}
+.side{display:flex;flex-direction:column;gap:8px}
+.rot{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:8px}.rot .btn{width:48px;padding:0;font-size:20px}
+.fac em{font-style:normal;font-size:11px;color:var(--fc);line-height:1.3}
+[hidden]{display:none!important}
+@media(max-width:600px){
+  .pl{padding:6px}.pl b{display:none}.top{gap:5px}
+  .nm small{display:none}#pass{min-width:120px;min-height:52px}.copy{display:none}
+  .pl b{font-size:12px}.pl span{font-size:14px}#turn{font-size:13px}
+  #status{font-size:12px;white-space:normal;width:92%;text-align:center}
+  #fc{top:auto;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 108px);right:50%;transform:translateX(50%)}
+}
+</style></head><body>
+<canvas id="c"></canvas><div class="vig"></div>
+
+<div id="s-title" class="ov"><div class="card">
+  <h1>ARRAY <em>&amp;</em> MERGE<span class="ver">V.1</span></h1>
+  <p class="sub">고르고, 머지하고, 둘러싸 빼앗는 3인 전략 퍼즐</p>
+  <div class="row" style="margin-top:0"><button id="cont" class="btn main" disabled>이어하기</button><button id="start" class="btn main">새 게임</button></div>
+</div></div>
+
+<div id="s-faction" class="ov" hidden><div class="card">
+  <h2>진영 선택</h2>
+  <p class="sub" style="margin:0">진영마다 고유한 능력이 하나씩 있습니다.</p>
+  <div id="fList"></div>
+  <div id="rWrap"><h2 style="margin-top:14px">난이도</h2><div id="rList">
+    <button class="rule" data-id="min"><b>쉬움</b></button>
+    <button class="rule" data-id="std"><b>어려움</b></button>
+  </div></div>
+  <div id="mWrap" hidden><h2 style="margin-top:14px">맵</h2><div id="mList"></div></div>
+  <div class="row"><button id="go" class="btn main" disabled>게임 시작</button></div>
+</div></div>
+
+<div id="s-end" class="ov" hidden><div class="card">
+  <p id="eTitle"></p><p id="eReason" class="sub" style="margin:6px 0"></p><p id="eScore"></p>
+  <div class="row"><button id="again" class="btn main" title="선공을 바꿔 다시 시작합니다">다시 하기</button><button id="toFaction" class="btn">진영 선택</button><button id="toTitle" class="btn">타이틀로</button></div>
+</div></div>
+
+<div id="hud" hidden>
+  <div class="top">
+    <div class="pl" id="p0"><i></i><div class="nm"><b id="n0"></b><small id="sd0"></small></div><span id="sc0">0</span></div>
+    <div class="mid"><div id="turn">턴 1 / 60</div><div id="tug"></div></div>
+    <div class="pl" id="p1"><i></i><div class="nm"><b id="n1"></b><small id="sd1"></small></div><span id="sc1">0</span></div><div class="pl" id="p2"><i></i><div class="nm"><b id="n2"></b><small id="sd2"></small></div><span id="sc2">0</span></div><button id="menuBtn" class="btn" aria-label="메뉴">≡</button>
+  </div>
+  <div id="status"></div>
+  <div id="fc" hidden></div>
+  <div class="bot">
+    <div class="side"><button id="helpBtn" class="btn" aria-label="규칙 보기">?</button><button id="muteBtn" class="btn" aria-label="소리 켜기/끄기">🔊</button></div>
+    <div class="passwrap"><div id="passHint" hidden>카르마를 놓을 중립 돌을 고르세요</div><button id="pass" class="btn px">패스 <kbd>P</kbd></button></div>
+  </div>
+  <div id="menu" hidden><button id="saveTitle" class="btn">저장하고 타이틀로</button><button id="resign" class="btn">항복</button></div>
+  <div class="rot"><button id="rotL" class="btn" aria-label="왼쪽으로 회전 (Q)">⟲</button><button id="rotR" class="btn" aria-label="오른쪽으로 회전 (E)">⟳</button></div>
+  <div class="copy">© KSE</div>
+</div>
+
+<div id="help" hidden><div class="card">
+  <h2>규칙 요약</h2>
+  <ul>
+    <li><b>3인 난전</b>입니다. 나와 COM 둘이 겨루고, 시작할 때는 무너진 칸을 뺀 모든 칸이 <b>중립 돌</b>입니다. 맵은 무작위입니다. 한 턴에 <b>중립 돌 고르기 · 머지 · 패스</b> 중 하나를 합니다.</li>
+    <li><b>첫 선택</b>: 아무 중립 돌이나 눌러 <b>카르마</b>로 놓습니다. 바로 옆 중립 돌이 모두 내 1단계 돌이 됩니다. 첫 턴에는 패스할 수 없습니다.</li>
+    <li><b>확장</b>: 이후에는 판 위 <b>아무 중립 돌</b>이나 눌러 내 돌로 만듭니다. 상대 진영 안에 놓아 활로를 줄일 수도 있습니다.</li>
+    <li><b>머지</b>: 내 돌을 끌어 같은 단계로 이어진 돌 3개 또는 5개를 모은 뒤, 재료 칸에 놓으면 합쳐집니다. 3개는 <b>+1단계</b>, 5개는 <b>+2단계</b> 돌 하나가 되고, 나머지 칸은 빈칸이 됩니다. 카르마가 섞이면 결과 돌이 카르마가 되고, 주변 중립 돌이 다시 내 돌로 바뀝니다.</li>
+    <li data-std><b>빈칸</b>은 상대가 한 번 행동하면 중립 돌로 돌아옵니다. (쉬움에서는 머지하고 남은 칸이 바로 중립 돌이 됩니다.)</li>
+    <li><b>포위와 빼앗기</b>: <b>활로</b>는 돌 무리 주변의 빈칸 1, 중립 돌 0.5로 셉니다. 상대 무리의 활로 합이 <b>1 미만</b>이 되면(빈칸 없이 중립 돌 하나만 닿은 상태) 그 무리가 전부 내 1단계 돌이 됩니다. 카르마가 든 무리가 둘러싸이면 그 진영은 <b>탈락</b>하고 남은 돌은 모두 중립 돌이 됩니다. 마지막 한 진영이 남으면 승리합니다. 모든 카르마가 놓인 뒤 선공이 한 번 더 행동할 때까지는 포위 판정이 없습니다. (포위 유예)</li>
+    <li>턴 제한이 끝나면 <b>살아남은 진영 중</b> 점수가 가장 높은 쪽이 승리하고, 같으면 무승부입니다. <b>점수</b> = 돌 점수(1·4·15·50·150) + 영역. 영역은 내 돌로만 둘러싸인 주인 없는 칸의 수입니다.<span data-std> 내 영역 안에서 고른 돌(영역 돌)은 영역 1점을 계속 유지합니다.</span></li>
+    <li hidden><b>닫힌 영역 편입</b>: 모든 카르마가 놓인 뒤, 한 진영의 돌로만 둘러싸인 주인 없는 영역의 중립 돌은 그 진영의 1단계 돌이 됩니다. 영역 안 중립 돌은 주인의 색으로 표시됩니다.</li>
+    <li><b>맵</b>: 사각 맵은 상하좌우 4방향, 육각 맵은 6방향으로 이웃합니다.</li>
+    <li id="passHelp"><b>진영 능력</b></li>
+    <li><b>시점 회전</b>: 오른쪽 아래 버튼 또는 <kbd>Q</kbd>·<kbd>E</kbd>. 고르려는 칸을 가리는 돌은 반투명해집니다.</li>
+    <li data-std><b>카르마 교체</b>: 카르마를 누른 뒤 내 돌을 누르면 자리가 바뀝니다. 교체 두 번이 한 턴이며, 교체한 턴에는 확장·머지를 할 수 없습니다. (한 번 교체한 뒤 '턴 종료'도 가능)</li>
+    <li><kbd>P</kbd> 패스 · <kbd>Esc</kbd> 머지 취소 · 돌을 탭하면 무리 정보가 나옵니다.</li>
+  </ul>
+  <p class="dim" style="margin:0">아무 곳이나 눌러 닫기</p>
+</div></div>
+
+<div id="modal" class="ov" hidden style="background:rgba(3,6,10,.7)"><div class="card">
+  <p id="mText" style="margin:0 0 4px"></p>
+  <div class="row"><button id="mOk" class="btn main"></button><button id="mNo" class="btn">취소</button></div>
+</div></div>
+<div id="toast"></div>
+
+<script>// AM (Array & Merge) v4.6 rules engine (v4.5 rules + switchable v4.6 changes). Pure logic, no DOM, deterministic.
+// Rules: neutral-stone selection, connected merge, surround conversion, empty restore, area score.
+const AM = (() => {
+  'use strict';
+  const CONFIG = {
+    rules: '4.6',
+    maxTurns: 60, maxTier: 5,
+    tierPoints: [0, 1, 4, 15, 50, 150],   // v4.5: [0,1,3,9,27,81]
+    merge5Step: 2,                         // tiers gained by a 5-stone merge (v4.5: 1); 3-stone merge is always +1
+    neutralLiberty: 0.5,                   // liberty value of an adjacent neutral stone (v4.5: 1)
+    emptyLiberty: 1,                       // liberty value of an adjacent empty
+    surroundBelow: 1,                      // a group is surrounded when its liberty value < this
+    surroundGraceTurns: 'auto',            // actions with turn index < this skip the surround check; 'auto' = players + 1 (all karmas placed + first expansion)
+    players: 3,                            // 2 or 3 (free-for-all); owners are 0..players-1
+    freePlacement: true,                   // after its karma, a side may select ANY neutral cell (false = must touch an own stone)
+    aiLevel: 'hard',                       // 'easy' (1-ply, top-3 by turn index) | 'hard' (2-ply search); set by the ruleset
+    blocked: ['3,0', '0,3', '-3,3', '-3,0', '0,-3', '3,-3', '4,-2', '2,2', '-2,4', '-4,2', '-2,-2', '2,-4'], // [] = v4.5 61-cell board
+    areaFlag: true,                        // v4.6 #3: selecting inside own area gives an area:true stone (+1 area)
+    annex: true,                           // sealed-region annex: unowned region bordered by one owner -> its neutrals become that owner's tier-1 stones
+    annexMaxSize: Infinity,                // only regions with at most this many cells (N+E) are annexed
+    instantRestore: false,                 // minimal rules: merge materials become neutral at once (no empties)
+    swap: true,                            // karma swap: half-turn action {type:'swap', with} (+ {type:'endTurn'})
+    passives: true,                        // faction passives (fairy/demon/angel/human); false = all off
+    passive: {
+      fairyEvery: 12,                      // 질풍: every Nth completed select/merge turn of the fairy player, a select earns one bonus select
+      demonKeepMax: 3,                     // 약탈: surround-converted stones keep min(original tier, this) instead of 1
+      angelShields: 2,                     // 가호: shields per game (blocks one surrounded group of the angel once)
+      fairyAdjacent: false,                // 질풍: the bonus select must touch an own stone
+      humanTierBonus: false,               // 결속: a human 5-merge gains +3 tiers (instead of merge5Step); true = any source tier, a number n = only when the source tier >= n
+    },
+    forecastCap: 150,
+    ai: {
+      k2: 10,               // top-K candidates re-checked at 2-ply
+      mergeCap: 40,         // merge candidates kept for 1-ply (normal)
+      threatMergeCap: 400,  // merge candidates kept when my karma is under one-move threat
+      replyCap: 14,         // opponent merge replies kept at 2-ply (surround-my-karma replies are always added)
+      forcedWinCap: 400,
+      swapCap: 6,           // swap candidates kept in normal (non-threat) positions
+      selectCap: 24,        // free placement: select candidates kept at 1-ply (pruned by a cheap heuristic)
+      replySelectCap: 14,   // free placement: select replies kept at 2-ply
+      winCap: 8,            // kill actions collected when choosing among immediate eliminations
+      w: { kill: 5e5, killLeader: 2e5, swapMerge: 4, win: 1e7, scoreWin: 1e5, loss: 1e6, karmaLib: 60, karmaLibCap: 8, convert: 30, score: 3, mobility: 1, pressure: 8, mergeLib: 2 },
+    },
+  };
+  const DIRS_HEX = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, -1], [-1, 1]];
+  const DIRS_SQ = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  const MSG = {
+    notAdj: '내 돌과 맞닿은 중립 돌만 고를 수 있습니다.',
+    enemy: '상대 돌은 고를 수 없습니다. 둘러싸서 빼앗으세요.',
+    empty: '빈칸은 고를 수 없습니다. 곧 중립 돌로 돌아옵니다.',
+    own: '이미 내 돌입니다.',
+    firstTurn: '먼저 카르마를 놓아야 합니다.',
+    badMerge: '같은 단계로 이어진 돌 3개 또는 5개를 고르세요.',
+    tier5: '5단계 돌은 더 머지할 수 없습니다.',
+    over: '게임이 끝났습니다.',
+    badAction: '알 수 없는 행동입니다.',
+    blocked: '무너진 칸은 고를 수 없습니다.',
+    mapMismatch: '맵이 일치하지 않습니다.',
+    rulesMismatch: '규칙이 일치하지 않습니다.',
+    halfOnly: '교체를 한 번 더 하거나 턴을 종료하세요.',
+    swapPick: '교체할 내 돌을 고르세요.',
+    swapSelf: '카르마는 자신과 교체할 수 없습니다.',
+    noHalf: '교체한 뒤에만 턴을 종료할 수 있습니다.',
+    bonusOnly: '질풍 차례에는 중립 돌을 하나 더 고르거나 넘길 수 있습니다.',
+  };
+
+  // ---------- board ----------
+  const key = (q, r) => q + ',' + r;
+  const parse = (k) => { const i = k.indexOf(','); return [+k.slice(0, i), +k.slice(i + 1)]; };
+  // Map-driven geometry. These containers are mutated in place by activate(), so exported references stay valid.
+  const cells = [];        // [a,b] pairs, blocked (rubble) cells included
+  const KEYS = [];         // same cells as keys, in board order
+  const ORD = {};          // key -> order index
+  const NB = {};           // key -> neighbor keys (rubble included; no off-board cells)
+  const CELLSET = new Set();
+  let TOPO = 'hex', ACTIVE = null, CENTER = [0, 0], RULESET = 'std';
+  const inBoard = (a, b) => CELLSET.has(key(a, b));
+  function activate(def) {
+    ACTIVE = def; TOPO = def.topology;
+    cells.length = 0; KEYS.length = 0; CELLSET.clear();
+    for (const o of Object.keys(ORD)) delete ORD[o];
+    for (const o of Object.keys(NB)) delete NB[o];
+    for (const kk of def.cells) { cells.push(parse(kk)); KEYS.push(kk); CELLSET.add(kk); }
+    KEYS.forEach((kk, i) => { ORD[kk] = i; });
+    const dirs = TOPO === 'square' ? DIRS_SQ : DIRS_HEX;
+    for (const [q, r] of cells) NB[key(q, r)] = dirs.map(([dq, dr]) => key(q + dq, r + dr)).filter((x) => CELLSET.has(x));
+    CENTER = [cells.reduce((a, c) => a + c[0], 0) / cells.length, cells.reduce((a, c) => a + c[1], 0) / cells.length];
+  }
+  const neighbors = (k) => (NB[k] || []).slice();
+  const validCell = (k) => typeof k === 'string' && NB[k] !== undefined;
+  const byOrd = (a, b) => ORD[a] - ORD[b];
+  // Distance of a cell from the board centroid (hex distance on hex maps, Manhattan on square maps).
+  const centerDist = (k) => {
+    const [q, r] = parse(k), dq = q - CENTER[0], dr = r - CENTER[1];
+    return TOPO === 'square' ? Math.abs(dq) + Math.abs(dr) : Math.max(Math.abs(dq), Math.abs(dr), Math.abs(dq + dr));
+  };
+
+  // ---------- state ----------
+  function newGame(opts = {}) {
+    const P = opts.players === 2 || opts.players === 3 ? opts.players : CONFIG.players;
+    const first = Number.isInteger(opts.first) && opts.first >= 0 && opts.first < P ? opts.first : 0;
+    const board = {};
+    const blocked = new Set((CONFIG.blocked || []).map((b) => (Array.isArray(b) ? key(b[0], b[1]) : b)).filter(validCell));
+    for (const k of KEYS) board[k] = blocked.has(k) ? { t: 'X' } : { t: 'N' };
+    const DEF_FAC = ['human', 'demon', 'angel'];
+    const factions = Array.isArray(opts.factions) && opts.factions.length === P && opts.factions.every((f) => typeof f === 'string') ? opts.factions.slice() : DEF_FAC.slice(0, P);
+    return { board, turn: 0, toMove: first, first, passes: 0, hasKarma: new Array(P).fill(false), out: [], result: null, nextId: 1, rules: RULESET, half: false, bonus: false, map: ACTIVE.id,
+      factions, shields: factions.map((f) => (f === 'angel' ? CONFIG.passive.angelShields : 0)), fairyTurns: new Array(P).fill(0) };
+  }
+  const cellAt = (state, k) => state.board[k];
+  const isOwn = (c, o) => c.t === 'S' && c.owner === o;
+  const isOpen = (c) => c.t === 'N' || c.t === 'E';   // liberty-capable cells; 'X' (blocked) behaves like off-board
+  const EPS = 1e-9;
+  const libValue = (board, libs) => { let v = 0; for (const l of libs) v += board[l].t === 'N' ? CONFIG.neutralLiberty : CONFIG.emptyLiberty; return v; };
+  const surrounded = (g) => g.libertyValue < CONFIG.surroundBelow - EPS;
+  // View of `st` with `side` to move as if a fresh turn were starting (clears a pending swap half-turn).
+  // ---------- players ----------
+  const nPlayers = (st) => st.hasKarma.length;
+  const isOut = (st, o) => !!st.out && st.out.includes(o);
+  const livingList = (st) => { const r = []; for (let o = 0; o < st.hasKarma.length; o++) if (!isOut(st, o)) r.push(o); return r; };
+  const nextOf = (P, out, me) => { for (let i = 1; i <= P; i++) { const o = (me + i) % P; if (!out.includes(o)) return o; } return me; };
+  const graceFor = (P) => (CONFIG.surroundGraceTurns === 'auto' ? P + 1 : CONFIG.surroundGraceTurns);
+  const graceTurns = (x) => graceFor(typeof x === 'number' ? x : nPlayers(x));
+  const killedOwners = (events) => events.filter((e) => e.type === 'karmaDefeat' || e.type === 'eliminated').map((e) => e.owner);
+  const forced = (st, side) => (st.toMove === side && !st.half ? st : Object.assign({}, st, { toMove: side, half: false, bonus: false }));
+  // Faction passives (all off when CONFIG.passives is false or the state has no factions).
+  const facOf = (st, o) => (CONFIG.passives && st.factions ? st.factions[o] : null);
+  const mergeSizesOf = (st, o) => (facOf(st, o) === 'human' ? [3, 4, 5] : [3, 5]);   // 결속: humans may also merge exactly 4
+  const karmaCell = (board, owner) => { for (const k of KEYS) if (isOwn(board[k], owner) && board[k].karma) return k; return null; };
+
+  // ---------- groups & liberties ----------
+  function groupsOfBoard(board, owner) {
+    const seen = new Set(), out = [];
+    for (const k of KEYS) {
+      if (seen.has(k) || !isOwn(board[k], owner)) continue;
+      const comp = [k]; seen.add(k);
+      for (let i = 0; i < comp.length; i++) for (const n of NB[comp[i]]) if (!seen.has(n) && isOwn(board[n], owner)) { seen.add(n); comp.push(n); }
+      const lib = new Set(); let hk = false;
+      for (const c of comp) { if (board[c].karma) hk = true; for (const n of NB[c]) if (isOpen(board[n])) lib.add(n); }
+      const libs = [...lib].sort(byOrd);
+      out.push({ cells: comp.sort(byOrd), liberties: libs, libertyValue: libValue(board, libs), hasKarma: hk });
+    }
+    return out;
+  }
+  const groups = (state, owner) => groupsOfBoard(state.board, owner);
+  function karmaGroup(board, owner) {
+    let kc = null;
+    for (const k of KEYS) if (isOwn(board[k], owner) && board[k].karma) { kc = k; break; }
+    if (!kc) return null;
+    return groupsOfBoard(board, owner).find((g) => g.cells.includes(kc)) || null;
+  }
+  const karmaLibs = (state, owner) => { const g = karmaGroup(state.board, owner); return g ? g.libertyValue : 0; };
+
+  // ---------- score ----------
+  // Non-owned regions (N and E cells connected; X and stones are walls). owner = sole bordering owner or null.
+  function regionsOf(board) {
+    const seen = new Set(), out = [];
+    for (const k of KEYS) {
+      if (seen.has(k) || !isOpen(board[k])) continue;
+      const comp = [k]; seen.add(k); const touch = new Set();
+      for (let i = 0; i < comp.length; i++) for (const n of NB[comp[i]]) {
+        const c = board[n];
+        if (c.t === 'S') touch.add(c.owner);
+        else if (isOpen(c) && !seen.has(n)) { seen.add(n); comp.push(n); }
+      }
+      out.push({ cells: comp, owner: touch.size === 1 ? [...touch][0] : null });
+    }
+    return out;
+  }
+  function scoreBoth(board, P) {
+    const out = []; for (let o = 0; o < P; o++) out.push({ stone: 0, area: 0, total: 0, areaStones: 0, byTier: [0, 0, 0, 0, 0, 0] });
+    for (const k of KEYS) {
+      const c = board[k];
+      if (c.t !== 'S') continue;
+      const o = out[c.owner];
+      o.byTier[c.tier]++; o.stone += CONFIG.tierPoints[c.tier];
+      if (c.area) { o.areaStones++; o.area += 1; }
+    }
+    for (const rg of regionsOf(board)) if (rg.owner !== null) out[rg.owner].area += rg.cells.length;
+    for (const s of out) s.total = s.stone + s.area;
+    return out;
+  }
+  const score = (state, owner) => { const s = scoreBoth(state.board, nPlayers(state))[owner]; return { stone: s.stone, area: s.area, total: s.total }; };
+  const scoreDetail = (state, owner) => { const s = scoreBoth(state.board, nPlayers(state))[owner]; return { stone: s.stone, area: s.area, total: s.total, areaStones: s.areaStones, byTier: s.byTier.slice() }; };
+
+  // ---------- merge set enumeration ----------
+  // All connected same-owner same-tier (tier < max) sets of size 3 and 5 via ESU (each set exactly once).
+  function mergeSetsAll(board, owner, sizes = [3, 5]) {
+    const maxSz = Math.max(...sizes);
+    const byTier = {};
+    for (const k of KEYS) { const c = board[k]; if (c.t === 'S' && c.owner === owner && c.tier < CONFIG.maxTier) (byTier[c.tier] = byTier[c.tier] || []).push(k); }
+    const out = [];
+    for (let tier = 1; tier < CONFIG.maxTier; tier++) {
+      const list = byTier[tier];
+      if (!list || list.length < 3) continue;
+      const idx = new Map(); list.forEach((k, i) => idx.set(k, i));
+      const adj = new Map();
+      for (const k of list) adj.set(k, NB[k].filter((x) => idx.has(x)));
+      const extend = (sub, ext, vi) => {
+        const L = sub.length;
+        if (sizes.includes(L)) out.push(sub.slice().sort(byOrd));
+        if (L >= maxSz) return;
+        ext = ext.slice();
+        while (ext.length) {
+          const w = ext.pop();
+          const ne = ext.slice();
+          for (const u of adj.get(w)) {
+            if (idx.get(u) > vi && !sub.includes(u) && !ne.includes(u) && !sub.some((s) => adj.get(s).includes(u))) ne.push(u);
+          }
+          sub.push(w); extend(sub, ne, vi); sub.pop();
+        }
+      };
+      for (const v of list) { const vi = idx.get(v); extend([v], adj.get(v).filter((u) => idx.get(u) > vi), vi); }
+    }
+    return out;
+  }
+  // Connected sets (size 3/5) of same-tier own stones that contain `cell`.
+  function mergeSetsContaining(board, owner, cell, sizes = [3, 5]) {
+    const c0 = board[cell];
+    if (!c0 || c0.t !== 'S' || c0.owner !== owner || c0.tier >= CONFIG.maxTier) return [];
+    const same = (k) => { const c = board[k]; return c.t === 'S' && c.owner === owner && c.tier === c0.tier; };
+    let level = new Map([[cell, [cell]]]); const out = [];
+    for (let size = 2; size <= Math.max(...sizes); size++) {
+      const nxt = new Map();
+      for (const set of level.values()) for (const k of set) for (const n of NB[k]) {
+        if (!set.includes(n) && same(n)) { const s2 = set.concat(n).sort(byOrd); nxt.set(s2.join('|'), s2); }
+      }
+      level = nxt;
+      if (sizes.includes(size)) for (const s of level.values()) out.push(s);
+    }
+    return out;
+  }
+  const connectedWithin = (set) => {
+    const inSet = new Set(set), seen = new Set([set[0]]), q = [set[0]];
+    for (let i = 0; i < q.length; i++) for (const n of NB[q[i]]) if (inSet.has(n) && !seen.has(n)) { seen.add(n); q.push(n); }
+    return seen.size === set.length;
+  };
+
+  // ---------- simulate ----------
+  function simulate(state, action) {
+    const bad = (reason) => ({ ok: false, reason });
+    if (state.map !== undefined && state.map !== ACTIVE.id) return bad(MSG.mapMismatch);
+    if (state.rules !== undefined && state.rules !== RULESET) return bad(MSG.rulesMismatch);
+    if (state.result) return bad(MSG.over);
+    if (!action || typeof action !== 'object') return bad(MSG.badAction);
+    const P = state.hasKarma.length, me = state.toMove, n = state.turn;
+    if (isOut(state, me)) return bad(MSG.over);
+    const out = (state.out || []).slice();
+    const board = Object.assign({}, state.board);
+    const events = [];
+    const hasKarma = state.hasKarma.slice();
+    let nextId = state.nextId, passes = state.passes;
+    const shields = (state.shields || new Array(P).fill(0)).slice();
+    const fairyTurns = (state.fairyTurns || new Array(P).fill(0)).slice();
+    const factions = state.factions;
+    const fac = facOf(state, me);
+    const extra = (bonus) => ({ factions, shields, fairyTurns, bonus });
+    let bonusTrigger = false;
+    const stone = (owner, tier, karma) => ({ t: 'S', owner, tier, karma, id: nextId++ });
+    const neutralized = [];   // merge materials turned neutral at once (instantRestore); never converted by the karma effect
+    const convertNeutrals = (center) => {
+      const conv = [];
+      for (const x of NB[center]) if (board[x].t === 'N' && !neutralized.includes(x)) { board[x] = stone(me, 1, false); conv.push(x); }
+      return conv;
+    };
+    let resolve = true;
+    if (state.half && action.type !== 'swap' && action.type !== 'endTurn') return bad(MSG.halfOnly);
+    if (state.bonus && action.type !== 'select' && action.type !== 'endTurn') return bad(MSG.bonusOnly);
+
+    if (action.type === 'swap') {
+      if (!CONFIG.swap) return bad(MSG.badAction);
+      if (!hasKarma[me]) return bad(MSG.firstTurn);
+      const w = action.with;
+      if (!validCell(w) || !isOwn(board[w], me)) return bad(MSG.swapPick);
+      const from = karmaCell(board, me);
+      if (w === from) return bad(MSG.swapSelf);
+      const kStone = board[from];
+      board[from] = board[w]; board[w] = kStone;          // stones keep ids, tiers, flags; only positions exchange
+      events.push({ type: 'swap', from, to: w });
+      if (!state.half) {
+        const half = Object.assign({ board, turn: n, toMove: me, first: state.first, passes: state.passes, hasKarma, result: null, nextId, rules: state.rules, half: true, map: state.map, out }, extra(false));
+        return { ok: true, next: half, events };
+      }
+      passes = 0; resolve = false;
+    } else if (action.type === 'endTurn') {
+      if (!state.bonus) {
+        if (!CONFIG.swap) return bad(MSG.badAction);
+        if (!state.half) return bad(MSG.noHalf);
+      }
+      events.push({ type: 'endTurn', owner: me });
+      passes = 0; resolve = false;
+    } else if (action.type === 'pass') {
+      if (!hasKarma[me]) return bad(MSG.firstTurn);
+      passes += 1; resolve = false;
+      events.push({ type: 'pass', owner: me });
+    } else if (action.type === 'select') {
+      const k = action.cell;
+      if (!validCell(k)) return bad(MSG.notAdj);
+      const c = board[k];
+      if (c.t === 'S') return bad(c.owner === me ? MSG.own : MSG.enemy);
+      if (c.t === 'E') return bad(MSG.empty);
+      if (c.t === 'X') return bad(MSG.blocked);
+      const first = !hasKarma[me];
+      if (!first && (!CONFIG.freePlacement || (state.bonus && CONFIG.passive.fairyAdjacent)) && !NB[k].some((x) => isOwn(board[x], me))) return bad(MSG.notAdj);
+      let converted = [];
+      let inOwnArea = false;
+      if (CONFIG.areaFlag && !first) { const rg = regionsOf(state.board).find((r) => r.cells.includes(k)); inOwnArea = !!rg && rg.owner === me; }
+      board[k] = stone(me, 1, first);
+      if (inOwnArea) board[k].area = true;
+      const id = board[k].id;
+      if (first) { hasKarma[me] = true; converted = convertNeutrals(k); }
+      events.push({ type: 'select', cell: k, karma: first, converted, id });
+      passes = 0;
+      if (!state.bonus) { fairyTurns[me]++; if (fac === 'fairy' && fairyTurns[me] % CONFIG.passive.fairyEvery === 0) bonusTrigger = true; }
+    } else if (action.type === 'merge') {
+      if (!hasKarma[me]) return bad(MSG.firstTurn);
+      const set = action.cells;
+      if (!Array.isArray(set) || set.length === 0 || !set.every(validCell) || new Set(set).size !== set.length) return bad(MSG.badMerge);
+      if (!set.every((k) => isOwn(board[k], me))) return bad(MSG.badMerge);
+      if (set.every((k) => board[k].tier >= CONFIG.maxTier)) return bad(MSG.tier5);
+      const t = board[set[0]].tier;
+      if (!mergeSizesOf(state, me).includes(set.length) || !set.every((k) => board[k].tier === t)) return bad(MSG.badMerge);
+      if (!set.includes(action.result) || !connectedWithin(set)) return bad(MSG.badMerge);
+      const karma = set.some((k) => board[k].karma);
+      const empties = [];
+      for (const k of set) if (k !== action.result) {
+        if (CONFIG.instantRestore) { board[k] = { t: 'N' }; neutralized.push(k); } else { board[k] = { t: 'E', restore: n + 1 }; empties.push(k); }
+      }
+      const resultTier = Math.min(CONFIG.maxTier, t + (set.length === 5 ? (fac === 'human' && CONFIG.passive.humanTierBonus && t >= (CONFIG.passive.humanTierBonus === true ? 1 : CONFIG.passive.humanTierBonus) ? 3 : CONFIG.merge5Step) : 1));
+      const hadArea = !!board[action.result].area;
+      board[action.result] = stone(me, resultTier, karma);
+      if (CONFIG.areaFlag && hadArea) board[action.result].area = true;
+      const converted = karma ? convertNeutrals(action.result) : [];
+      fairyTurns[me]++;
+      events.push({ type: 'merge', cells: set.slice().sort(byOrd), result: action.result, n: set.length, tier: t, resultTier, karma, converted, empties: empties.sort(byOrd), neutralized: neutralized.sort(byOrd) });
+      passes = 0;
+    } else return bad(MSG.badAction);
+
+    let result = null;
+    const scoreResult = (reason) => {
+      const sc = scoreBoth(board, P);
+      const liv = []; for (let o = 0; o < P; o++) if (!out.includes(o)) liv.push(o);
+      liv.sort((x, y) => sc[y].total - sc[x].total || x - y);
+      const top = liv.filter((o) => sc[o].total === sc[liv[0]].total);
+      const winner = top.length === 1 ? top[0] : null;
+      if (P === 2) return { reason, winner };
+      const r = { reason, winner, ranking: liv.concat(out.slice().reverse()), eliminated: out.slice() };
+      if (winner === null) r.tied = top;
+      return r;
+    };
+    // Surround grace: while the action's turn index is below graceFor(players), no surround is resolved.
+    if (resolve && n >= graceFor(P)) {
+      const kills = [], conv = [];
+      for (let o = 0; o < P; o++) {
+        if (o === me || out.includes(o)) continue;
+        let gs = groupsOfBoard(board, o).filter(surrounded);
+        if (gs.length && facOf(state, o) === 'angel' && shields[o] > 0) {
+          // 가호: protect the karma group if it is surrounded, else the largest group (tie: lowest cell order)
+          const minOrd = (g) => Math.min(...g.cells.map((c) => ORD[c]));
+          const prot = gs.find((g) => g.hasKarma) || gs.slice().sort((x, y) => y.cells.length - x.cells.length || minOrd(x) - minOrd(y))[0];
+          gs = gs.filter((g) => g !== prot); shields[o]--;
+          events.push({ type: 'shield', owner: o, cells: prot.cells.slice().sort(byOrd) });
+        }
+        for (const g of gs) (g.hasKarma ? kills : conv).push({ owner: o, g });
+      }
+      const keep = fac === 'demon' ? CONFIG.passive.demonKeepMax : 1;   // 약탈: converted stones keep min(tier, keep)
+      const convert = () => { for (const { owner, g } of conv) { const ev0 = { type: 'surroundConvert', owner, cells: g.cells }; if (keep > 1) ev0.keep = keep; for (const k of g.cells) board[k] = stone(me, Math.max(1, Math.min(board[k].tier, keep)), false); events.push(ev0); } };
+      if (P === 2) {
+        // 2-player rules: a surrounded karma ends the game at once (no conversions).
+        if (kills.length) { result = { winner: me, reason: 'karmaSurround' }; events.push({ type: 'karmaDefeat', owner: kills[0].owner }); } else convert();
+      } else {
+        convert();      // non-karma groups first; then eliminations (stones of the eliminated become neutral)
+        if (kills.length) {
+          const victims = [...new Set(kills.map((x) => x.owner))];
+          const sc0 = scoreBoth(board, P);
+          victims.sort((x, y) => sc0[x].total - sc0[y].total || y - x);
+          for (const o of victims) {
+            const cs = KEYS.filter((k) => isOwn(board[k], o));
+            for (const k of cs) board[k] = { t: 'N' };
+            events.push({ type: 'eliminated', owner: o, by: me, cells: cs });
+            out.push(o); hasKarma[o] = false;
+          }
+          if (P - out.length === 1) result = { winner: me, reason: 'lastStanding', ranking: [me].concat(out.slice().reverse()), eliminated: out.slice() };
+        }
+      }
+    }
+    if (!result && bonusTrigger) {
+      // 질풍: one bonus select by the same player; the turn is not completed yet (restore/annex/limits run when it ends)
+      const bs = Object.assign({ board, turn: n, toMove: me, first: state.first, passes, hasKarma, out, result: null, nextId, rules: state.rules, half: false, map: state.map }, extra(true));
+      return { ok: true, next: bs, events };
+    }
+    if (!result) {
+      const restored = [];
+      for (const k of KEYS) { const c = board[k]; if (c.t === 'E' && c.restore === n) { board[k] = { t: 'N' }; restored.push(k); } }
+      if (restored.length) events.push({ type: 'emptyRestored', cells: restored });
+    }
+    if (!result && CONFIG.annex && P - out.length >= 2 && hasKarma.every((h, o) => out.includes(o) || h)) {
+      // Sealed-region annex: after resolution + restore, every unowned region bordered by one owner only becomes that owner's tier-1 stones.
+      for (const rg of regionsOf(board)) {
+        if (rg.owner === null || rg.cells.length > CONFIG.annexMaxSize) continue;
+        const conv = rg.cells.filter((k) => board[k].t === 'N').sort(byOrd);
+        for (const k of conv) board[k] = stone(rg.owner, 1, false);
+        if (conv.length) events.push({ type: 'annex', owner: rg.owner, cells: conv });
+      }
+    }
+    const next = Object.assign({ board, turn: n + 1, toMove: nextOf(P, out, me), first: state.first, passes, hasKarma, out, result, nextId, rules: state.rules, half: false, map: state.map }, extra(false));
+    if (!result) {
+      if (passes >= P - out.length) result = scoreResult(P === 2 ? 'doublePass' : 'allPass');
+      else if (next.turn >= CONFIG.maxTurns) result = scoreResult('turnLimit');
+      if (result) next.result = result;
+    }
+    if (result) events.push({ type: 'end', result });
+    return { ok: true, next, events };
+  }
+  const apply = simulate;
+
+  function resign(state, owner) {
+    if (state.result) return state;
+    const o = owner === undefined ? state.toMove : owner, P = nPlayers(state);
+    if (P === 2) return Object.assign({}, state, { result: { winner: 1 - o, reason: 'resign' } });
+    const sc = scoreBoth(state.board, P), out = state.out || [];
+    const others = livingList(state).filter((x) => x !== o).sort((x, y) => sc[y].total - sc[x].total || x - y);
+    const top = others.filter((x) => sc[x].total === sc[others[0]].total);
+    const r = { winner: top.length === 1 ? top[0] : null, reason: 'resign', ranking: others.concat([o], out.slice().reverse()), eliminated: out.concat([o]) };
+    if (r.winner === null) r.tied = top;
+    return Object.assign({}, state, { result: r });
+  }
+
+  // ---------- selectable / legal actions ----------
+  function selectable(state) {
+    if (state.result || state.half || isOut(state, state.toMove)) return [];
+    const me = state.toMove, first = !state.hasKarma[me];
+    return KEYS.filter((k) => state.board[k].t === 'N' && (first || (CONFIG.freePlacement && !(state.bonus && CONFIG.passive.fairyAdjacent)) || NB[k].some((x) => isOwn(state.board[x], me))));
+  }
+  function firstSelectPreview(state, k) {
+    if (!validCell(k) || state.board[k].t !== 'N') return [];
+    return NB[k].filter((x) => state.board[x].t === 'N');
+  }
+  function legalActions(state) {
+    if (state.result) return [];
+    const me = state.toMove, acts = [];
+    if (state.bonus) {
+      for (const k of selectable(state)) acts.push({ type: 'select', cell: k });
+      acts.push({ type: 'endTurn' });
+      return acts;
+    }
+    if (state.half) {
+      for (const w of swapTargets(state)) acts.push({ type: 'swap', with: w });
+      acts.push({ type: 'endTurn' });
+      return acts;
+    }
+    for (const k of selectable(state)) acts.push({ type: 'select', cell: k });
+    if (state.hasKarma[me]) {
+      for (const set of mergeSetsAll(state.board, me, mergeSizesOf(state, me))) for (const r of set) acts.push({ type: 'merge', cells: set, result: r });
+      for (const w of swapTargets(state)) acts.push({ type: 'swap', with: w });
+      acts.push({ type: 'pass' });
+    }
+    return acts;
+  }
+  // UI helpers
+  function swapTargets(state) {
+    if (!CONFIG.swap || state.result || !state.hasKarma[state.toMove]) return [];
+    const kc = karmaCell(state.board, state.toMove);
+    if (!kc) return [];
+    return KEYS.filter((k) => k !== kc && isOwn(state.board[k], state.toMove));
+  }
+  function areaRegions(state) {
+    return regionsOf(state.board).map((r) => ({ cells: r.cells.slice().sort(byOrd), owner: r.owner }));
+  }
+  function mergeHints(state, owner) {
+    const b = state.board, seen = new Set(), pairs = [], triples = [];
+    for (const k of KEYS) {
+      const c = b[k];
+      if (seen.has(k) || c.t !== 'S' || c.owner !== owner || c.tier >= CONFIG.maxTier) continue;
+      const comp = [k]; seen.add(k);
+      for (let i = 0; i < comp.length; i++) for (const nb of NB[comp[i]]) {
+        const d = b[nb];
+        if (!seen.has(nb) && d.t === 'S' && d.owner === owner && d.tier === c.tier) { seen.add(nb); comp.push(nb); }
+      }
+      comp.sort(byOrd);
+      if (comp.length === 2) pairs.push(comp); else if (comp.length >= 3) triples.push(comp);
+    }
+    return { pairs, triples };
+  }
+
+  // ---------- AI helpers ----------
+  // Cheap, exact search for actions by `side` (forced to move) that surround `victim`'s karma immediately (eliminating it).
+  function killActions(state, side, victim, max = Infinity) {
+    if (state.result) return [];
+    const P = nPlayers(state);
+    if (state.turn < graceFor(P)) return [];   // no surround can resolve inside the grace window
+    if (side === victim || isOut(state, side) || isOut(state, victim)) return [];
+    const st = forced(state, side), b = st.board;
+    if (!st.hasKarma[victim]) return [];
+    const kg = karmaGroup(b, victim);
+    if (!kg) return [];
+    const nl = CONFIG.neutralLiberty, V = kg.libertyValue;
+    const LN = kg.liberties.filter((l) => b[l].t === 'N');   // only neutrals can be removed by an action
+    const wins = [];
+    const tryAct = (a) => {
+      const s = simulate(st, a);
+      if (s.ok && killedOwners(s.events).includes(victim)) wins.push(a);
+      return wins.length >= max;
+    };
+    const first = !st.hasKarma[side];
+    // Exact pruning: an action only changes the victim karma group's liberty value by (a) occupying/converting
+    // neutral liberties (-neutralLiberty each) and (b) possibly adding new empties/neutrals (only raises it). So
+    // V - nl * (#neutral liberties the action removes) < surroundBelow is necessary; simulate() then verifies.
+    const need = (removed) => V - nl * removed < CONFIG.surroundBelow - EPS;
+    if (need(0)) {   // already below threshold: any resolving action wins; just try them
+      let tried = 0;
+      for (const a of legalActions(st)) { if (a.type !== 'select' && a.type !== 'merge') continue; if (tryAct(a) || ++tried >= CONFIG.ai.forcedWinCap) break; }
+      return wins;
+    }
+    if (first) {
+      for (const x of KEYS) {
+        if (b[x].t !== 'N') continue;
+        const removed = LN.filter((l) => l === x || NB[x].includes(l)).length;
+        if (removed && need(removed) && tryAct({ type: 'select', cell: x })) return wins;
+      }
+      return wins;
+    }
+    for (const x of selectable(st)) if (LN.includes(x) && need(1) && tryAct({ type: 'select', cell: x })) return wins;
+    const kc = karmaGroup(b, side);
+    const kcell = kc && kc.cells.find((k) => b[k].karma);
+    if (kcell && !st.bonus) for (const set of mergeSetsContaining(b, side, kcell, mergeSizesOf(st, side))) for (const r of set) {
+      const removed = LN.filter((l) => NB[r].includes(l)).length;
+      if (removed && need(removed) && tryAct({ type: 'merge', cells: set, result: r })) return wins;
+    }
+    return wins;
+  }
+  // Actions by `side` that eliminate at least one other player's karma immediately (exact).
+  function findWins(state, side, max = Infinity) {
+    const wins = [], seen = new Set();
+    for (const o of livingList(state)) {
+      if (o === side) continue;
+      for (const a of killActions(state, side, o, max - wins.length)) { const id = JSON.stringify(a); if (!seen.has(id)) { seen.add(id); wins.push(a); } }
+      if (wins.length >= max) break;
+    }
+    return wins;
+  }
+
+  function mergeCandidates(st, side, cap) {
+    const b = st.board;
+    if (!st.hasKarma[side]) return [];
+    const kg = karmaGroup(b, side);
+    const kset = new Set(kg ? kg.cells : []);
+    const items = [];
+    let idx = 0;
+    if (st.bonus) return [];
+    for (const set of mergeSetsAll(b, side, mergeSizesOf(st, side))) {
+      const karma = set.some((k) => b[k].karma);
+      let adjK = 0;
+      if (!karma) for (const k of set) if (NB[k].some((x) => kset.has(x))) adjK++;
+      for (const r of set) {
+        let p = (set.length === 3 ? 5 : 0) + b[r].tier + adjK * 6;
+        if (karma) { p += 100; for (const x of NB[r]) if (b[x].t === 'N') p += 6; }
+        items.push({ p, i: idx++, a: { type: 'merge', cells: set, result: r } });
+      }
+    }
+    items.sort((x, y) => y.p - x.p || x.i - y.i);
+    return items.slice(0, cap).map((x) => x.a);
+  }
+  // Select candidates for `side`. Under free placement the full list is pruned to `cap` by a cheap heuristic:
+  // cells next to own stones, next to enemy groups with a low liberty value, and next to enemy karma.
+  function selectCandidates(st, side, cap) {
+    const all = selectable(forced(st, side));
+    if (all.length <= cap) return all;
+    const b = st.board, P = nPlayers(st), gm = {};
+    for (let o = 0; o < P; o++) for (const g of groupsOfBoard(b, o)) for (const c of g.cells) gm[c] = { o, v: g.libertyValue, k: g.hasKarma };
+    const items = all.map((k, i) => {
+      let p = 0;
+      for (const x of NB[k]) {
+        const g = gm[x]; if (!g) continue;
+        if (g.o === side) p += 6 + (g.k ? 4 : 0);
+        else { p += 3; if (g.v < 2) p += 12; if (g.k) p += 6; if (g.k && g.v < 2) p += 20; }
+      }
+      return { k, p, i };
+    });
+    items.sort((x, y) => y.p - x.p || x.i - y.i);
+    return items.slice(0, cap).map((x) => x.k);
+  }
+
+  function oneMoveSurrounds(st, attacker, victim, cap) {
+    if (st.result) return [];
+    const s = forced(st, attacker);
+    const cand = selectable(s).map((k) => ({ type: 'select', cell: k }));
+    if (cand.length < cap) cand.push(...mergeCandidates(s, attacker, cap - cand.length));
+    const seen = new Set(), out = [];
+    for (const a of cand.slice(0, cap)) {
+      const sim = simulate(s, a);
+      if (!sim.ok) continue;
+      for (const e of sim.events) {
+        let cs = null;
+        if (e.type === 'surroundConvert' && (victim === null ? e.owner !== attacker : e.owner === victim)) cs = e.cells;
+        else if ((e.type === 'karmaDefeat' || e.type === 'eliminated') && (victim === null || e.owner === victim)) cs = (karmaGroup(st.board, e.owner) || { cells: [] }).cells;
+        if (cs) { const id = cs.join('|'); if (!seen.has(id)) { seen.add(id); out.push({ cells: cs.slice() }); } }
+      }
+    }
+    return out;
+  }
+
+  // ---------- forecast ----------
+  const mn = (v) => (v < 0 ? '−' + (-v) : String(v));
+  const fmtC = (k) => { const [q, r] = parse(k); return '(' + mn(q) + ', ' + mn(r) + ')'; };
+  function forecast(state, action) {
+    const sim = simulate(state, action);
+    const P = nPlayers(state);
+    const zs = () => { const z = []; for (let o = 0; o < P; o++) z.push({ stone: 0, area: 0, total: 0 }); return z; };
+    const base = { converted: 0, surrounded: [], eliminates: [], win: false, risk: [], karmaLiberties: null, nextThreatsToMe: [], nextChancesForMe: [], newEmpties: [], neutralized: [], restoring: [], annexed: [], half: false, halfNote: null, shieldBlocks: [], bonus: false };
+    if (!sim.ok && (sim.reason === MSG.mapMismatch || sim.reason === MSG.rulesMismatch)) {
+      return Object.assign({ ok: false, reason: sim.reason, summary: '', graceActive: false, scoreBefore: zs(), scoreAfter: zs() }, base);
+    }
+    const sb = []; for (let o = 0; o < P; o++) sb.push(score(state, o));
+    const graceActive = state.turn < graceFor(P);
+    if (!sim.ok) return Object.assign({ ok: false, reason: sim.reason, summary: '', graceActive, scoreBefore: sb, scoreAfter: sb }, base);
+    const me = state.toMove, next = sim.next, ev = sim.events;
+    let summary = '', converted = 0, newEmpties = [], neutralized = [], restoring = [];
+    for (const e of ev) {
+      if (e.type === 'select') { converted = e.converted.length; summary = e.karma ? '카르마 지정 · 주변 중립 돌 ' + converted + '개 획득' : '확장 · ' + fmtC(e.cell); }
+      else if (e.type === 'merge') {
+        converted = e.converted.length; newEmpties = e.empties.slice(); neutralized = e.neutralized.slice();
+        const t = e.tier;
+        summary = '머지 ' + e.n + '개 · ' + t + '단계 → ' + e.resultTier + '단계' + (e.karma ? ' (카르마)' : '');
+      } else if (e.type === 'pass') summary = '패스';
+      else if (e.type === 'swap') summary = '카르마 교체 ' + (state.half ? '2/2' : '1/2') + ' · ' + fmtC(e.from) + ' ↔ ' + fmtC(e.to);
+      else if (e.type === 'endTurn') summary = state.bonus ? '질풍 · 넘김' : '턴 종료';
+      else if (e.type === 'emptyRestored') restoring = e.cells.slice();
+    }
+    const shieldBlocks = ev.filter((e) => e.type === 'shield').map((e) => ({ owner: e.owner, cells: e.cells.slice() }));
+    if (shieldBlocks.length) summary += ' · 가호 발동';
+    if (ev.some((e) => e.type === 'surroundConvert' && e.keep && e.cells.some((c) => state.board[c].tier > 1))) summary += ' · 약탈 · ' + CONFIG.passive.demonKeepMax + '단계 유지';
+    if (next.bonus) summary += ' · 질풍 · 한 번 더';
+    const surrounded = [], eliminates = [];
+    const tiers = (cs) => { const byTier = [0, 0, 0, 0, 0, 0]; for (const k of cs) byTier[state.board[k].tier]++; return byTier; };
+    for (const e of ev) {
+      if (e.type === 'surroundConvert') surrounded.push({ owner: e.owner, cells: e.cells.slice(), byTier: tiers(e.cells), hasKarma: false });
+      else if (e.type === 'karmaDefeat' || e.type === 'eliminated') {
+        const g = karmaGroup(state.board, e.owner);
+        surrounded.push({ owner: e.owner, cells: g.cells.slice(), byTier: tiers(g.cells), hasKarma: true });
+        eliminates.push(e.owner);
+      }
+    }
+    const annexed = ev.filter((e) => e.type === 'annex').map((e) => ({ owner: e.owner, cells: e.cells.slice() }));
+    const win = !!(next.result && (next.result.reason === 'karmaSurround' || next.result.reason === 'lastStanding') && next.result.winner === me);
+    const risk = groupsOfBoard(next.board, me).filter((g) => g.libertyValue < CONFIG.surroundBelow + CONFIG.neutralLiberty - EPS).map((g) => ({ cells: g.cells, liberties: g.libertyValue, libertyValue: g.libertyValue }));  // at risk: already surrounded or one neutral removal away
+    const kg = karmaGroup(next.board, me);
+    const over = !!next.result;
+    const nxP = next.toMove === me ? nextOf(P, next.out || [], me) : next.toMove;
+    const sa = []; for (let o = 0; o < P; o++) sa.push(score(next, o));
+    return {
+      ok: true, reason: null, summary, converted, surrounded, eliminates, win, risk,
+      karmaLiberties: kg ? kg.libertyValue : null,
+      nextThreatsToMe: over || nxP === me ? [] : oneMoveSurrounds(next, nxP, me, CONFIG.forecastCap),   // only the NEXT living player's one-action surrounds of my groups
+      nextChancesForMe: over ? [] : oneMoveSurrounds(next, me, null, CONFIG.forecastCap),
+      newEmpties, neutralized, restoring, annexed, half: !!next.half,
+      halfNote: next.half ? '교체를 한 번 더 하거나 턴을 종료하세요. (아직 턴이 끝나지 않았습니다)' : next.bonus ? MSG.bonusOnly : null, graceActive,
+      shieldBlocks, bonus: !!next.bonus,
+      scoreBefore: sb, scoreAfter: sa,
+    };
+  }
+
+  // ---------- AI ----------
+  // Evaluation from `me`'s perspective of the position after sim. `pre` = scoreBoth of the position before the action
+  // (used to recognise that an elimination hit the score leader).
+  // 질풍 bonus state after `sim`: best completion (immediate kill, else the best of endTurn / a few bonus selects) by 1-ply eval.
+  // Returns { act, sim (combined events, normal next state), e }.
+  function bestBonus(sim, me, pre) {
+    const st = sim.next, A = CONFIG.ai;
+    const wins = findWins(st, me, A.winCap);
+    const acts = wins.length ? [bestKill(st, me, wins)] : [{ type: 'endTurn' }].concat(selectCandidates(st, me, CONFIG.freePlacement ? A.replySelectCap : 24).map((k) => ({ type: 'select', cell: k })));
+    let best = null;
+    for (const a of acts) {
+      const s2 = simulate(st, a);
+      if (!s2.ok) continue;
+      const comb = { ok: true, next: s2.next, events: sim.events.concat(s2.events) };
+      const e = evalAction(comb, me, pre);
+      if (!best || e > best.e) best = { act: a, sim: comb, e };
+    }
+    return best || { act: { type: 'endTurn' }, sim, e: -Infinity };
+  }
+  function evalAction(sim, me, pre) {
+    if (sim.next.bonus && !sim.next.result) return bestBonus(sim, me, pre).e;
+    const W = CONFIG.ai.w, next = sim.next, P = nPlayers(next);
+    if (next.result) {
+      const r = next.result;
+      if (r.reason === 'karmaSurround' || r.reason === 'lastStanding') return r.winner === me ? W.win : -W.win;
+      return r.winner === me ? W.scoreWin : r.winner === null ? 0 : -W.scoreWin;
+    }
+    const nxP = next.toMove === me ? nextOf(P, next.out || [], me) : next.toMove;
+    let v = 0;
+    if (nxP !== me && killActions(next, nxP, me, 1).length) v -= W.loss;
+    v += W.karmaLib * Math.min(karmaLibs(next, me), W.karmaLibCap);
+    const others = livingList(next).filter((o) => o !== me);
+    let leader = -1;
+    if (pre) for (const o of others) if (leader < 0 || pre[o].total > pre[leader].total) leader = o;
+    for (const e of sim.events) {
+      if (e.type === 'surroundConvert') v += W.convert * e.cells.length;
+      if (e.type === 'eliminated' && e.by === me) v += W.kill + (e.owner === leader || (pre && pre[e.owner].total >= Math.max(...pre.map((x) => x.total))) ? W.killLeader : 0);
+      if (e.type === 'merge') { const g = groupsOfBoard(next.board, me).find((gr) => gr.cells.includes(e.result)); if (g) v += W.mergeLib * Math.min(g.libertyValue, 12); }
+    }
+    const sc = scoreBoth(next.board, P);
+    let maxOther = 0, first = true;
+    for (const o of others) if (first || sc[o].total > maxOther) { maxOther = sc[o].total; first = false; }
+    v += W.score * (sc[me].total - maxOther);
+    if (!CONFIG.freePlacement) v += W.mobility * selectable(forced(next, me)).length;
+    let minLib = Infinity;
+    for (const o of others) { const ekg = karmaGroup(next.board, o); if (ekg && ekg.libertyValue < minLib) minLib = ekg.libertyValue; }
+    if (minLib < Infinity) v -= W.pressure * Math.min(minLib, 12);
+    return v;
+  }
+
+  function aiFirst(state) {
+    const me = state.toMove, b = state.board, P = nPlayers(state);
+    let best = null, bestS = -Infinity;
+    for (const k of KEYS) {
+      if (b[k].t !== 'N') continue;
+      const nbN = NB[k].filter((x) => b[x].t === 'N').length;
+      let s = (NB[k].filter((x) => b[x].t !== 'X').length === (TOPO === 'square' ? 4 : 6) ? 1000 : 0) - 40 * centerDist(k) + 5 * nbN;
+      if (NB[k].some((x) => b[x].t === 'S' && b[x].owner !== me)) s -= 5000;
+      const sim = simulate(state, { type: 'select', cell: k });
+      if (!sim.ok) continue;
+      if (killedOwners(sim.events).length) return { type: 'select', cell: k };
+      const nxP = sim.next.toMove;
+      if (!sim.next.result && nxP !== me && killActions(sim.next, nxP, me, 1).length) s -= 1e6;
+      s += 10 * Math.min(karmaLibs(sim.next, me), 12);
+      if (s > bestS) { bestS = s; best = k; }
+    }
+    void P;
+    return best ? { type: 'select', cell: best } : { type: 'pass' };
+  }
+
+  // Best number of neutrals a karma merge could convert next turn (0 when no karma set exists).
+  function karmaMergePotential(board, side, sizes = [3, 5]) {
+    const kc = karmaCell(board, side);
+    if (!kc) return 0;
+    let best = 0;
+    for (const set of mergeSetsContaining(board, side, kc, sizes)) for (const r of set) {
+      let c = 0; for (const x of NB[r]) if (board[x].t === 'N') c++;
+      if (c > best) best = c;
+    }
+    return best;
+  }
+  // Second half of a swap turn: endTurn or a second swap, whichever evaluates best (endTurn wins ties).
+  function aiHalf(state, me) {
+    const W = CONFIG.ai.w, potNow = karmaMergePotential(state.board, me, mergeSizesOf(state, me)), pre = scoreBoth(state.board, nPlayers(state));
+    let best = { type: 'endTurn' }, bestV = -Infinity;
+    const acts = legalActions(state).sort((x, y) => (x.type === 'endTurn' ? 0 : 1) - (y.type === 'endTurn' ? 0 : 1));   // endTurn first: it wins ties
+    for (const a of acts) {
+      const sim = simulate(state, a);
+      if (!sim.ok) continue;
+      let v = evalAction(sim, me, pre);
+      if (a.type === 'swap') v += W.swapMerge * (karmaMergePotential(sim.next.board, me, mergeSizesOf(sim.next, me)) - potNow);
+      if (v > bestV) { bestV = v; best = a; }
+    }
+    return best;
+  }
+  // Among immediate eliminations, prefer the one that removes the highest-scoring victim(s); ties keep search order.
+  function bestKill(state, me, wins) {
+    if (wins.length === 1) return wins[0];
+    const pre = scoreBoth(state.board, nPlayers(state));
+    let best = wins[0], bestV = -1;
+    for (const a of wins.slice(0, CONFIG.ai.winCap)) {
+      const s = simulate(state, a); if (!s.ok) continue;
+      const v = killedOwners(s.events).reduce((acc, o) => acc + 1000 + pre[o].total, 0);
+      if (v > bestV) { bestV = v; best = a; }
+    }
+    return best;
+  }
+
+  function aiChoose(state) {
+    if (state.result) return null;
+    const me = state.toMove, A = CONFIG.ai, P = nPlayers(state);
+    if (isOut(state, me)) return null;
+    if (state.bonus) return bestBonus({ next: state, events: [] }, me, scoreBoth(state.board, P)).act;
+    if (state.half) return aiHalf(state, me);
+    if (!state.hasKarma[me]) {
+      const w0 = findWins(state, me, 1);
+      return w0.length ? w0[0] : aiFirst(state);
+    }
+    const wins = findWins(state, me, A.winCap);
+    if (wins.length) return bestKill(state, me, wins);
+    const nxP = nextOf(P, state.out || [], me);
+    const threat = nxP !== me && killActions(state, nxP, me, 1).length > 0;
+    const pre = scoreBoth(state.board, P);
+    const cand = selectCandidates(state, me, CONFIG.freePlacement ? A.selectCap : Infinity).map((k) => ({ type: 'select', cell: k }));
+    cand.push(...mergeCandidates(state, me, threat ? A.threatMergeCap : A.mergeCap));
+    cand.push({ type: 'pass' });
+    const scored = [];
+    cand.forEach((a, i) => {
+      let sim = simulate(state, a);
+      if (!sim.ok) return;
+      if (sim.next.bonus && !sim.next.result) { const bb = bestBonus(sim, me, pre); scored.push({ a, i, sim: bb.sim, e1: bb.e }); return; }
+      scored.push({ a, i, sim, e1: evalAction(sim, me, pre) });
+    });
+    // Swap candidates (karma-safety / karma-merge setup). Scored as "swap, then end the turn".
+    if (CONFIG.swap) {
+      const libsNow = karmaLibs(state, me), potNow = karmaMergePotential(state.board, me, mergeSizesOf(state, me));
+      const quick = [];
+      for (const w of swapTargets(state)) {
+        const a = { type: 'swap', with: w };
+        const s1 = simulate(state, a);
+        if (!s1.ok) continue;
+        const kg = karmaGroup(s1.next.board, me);
+        const libs = kg ? kg.libertyValue : 0, pot = karmaMergePotential(s1.next.board, me, mergeSizesOf(s1.next, me));
+        if (threat || libs > libsNow + EPS || pot > potNow) quick.push({ a, s1, pot, q: libs * 10 + pot });
+      }
+      quick.sort((x, y) => y.q - x.q);
+      let idx = cand.length;
+      for (const c of (threat ? quick : quick.slice(0, A.swapCap))) {
+        const s2 = simulate(c.s1.next, { type: 'endTurn' });
+        if (!s2.ok) continue;
+        scored.push({ a: c.a, i: idx++, sim: s2, e1: evalAction(s2, me, pre) + A.w.swapMerge * (c.pot - potNow) });
+      }
+    }
+    scored.sort((x, y) => y.e1 - x.e1 || x.i - y.i);
+    if (!scored.length) return { type: 'pass' };
+    if (scored[0].e1 >= A.w.win) return scored[0].a;
+    // Easy level: 1-ply only; among the top 3 by evaluation pick deterministically by turn index (beatable, not random).
+    if (CONFIG.aiLevel === 'easy') return scored[state.turn % Math.min(3, scored.length)].a;
+    let best = null, bestV = -Infinity;
+    for (const c of scored.slice(0, A.k2)) {
+      let v = c.e1;
+      const nx = c.sim.next;
+      const rp = nx.toMove;
+      if (!nx.result && rp !== me) {
+        const reps = [];
+        const seen = new Set();
+        const add = (a) => { const id = JSON.stringify(a); if (!seen.has(id)) { seen.add(id); reps.push(a); } };
+        findWins(nx, rp, A.winCap).forEach(add);
+        selectCandidates(nx, rp, CONFIG.freePlacement ? A.replySelectCap : Infinity).forEach((k) => add({ type: 'select', cell: k }));
+        mergeCandidates(nx, rp, A.replyCap).forEach(add);
+        if (nx.hasKarma[rp]) add({ type: 'pass' });
+        const pre2 = scoreBoth(nx.board, P);
+        let bestReply = -Infinity;
+        for (const a of reps) {
+          const s2 = simulate(nx, a);
+          if (!s2.ok) continue;
+          const e = evalAction(s2, rp, pre2);
+          if (e > bestReply) bestReply = e;
+        }
+        if (bestReply > -Infinity) v = c.e1 - bestReply;
+      }
+      if (v > bestV) { bestV = v; best = c.a; }
+    }
+    return best;
+  }
+
+  // ---------- presets (A/B switches) ----------
+  const OLD = { players: 2, freePlacement: false, tierPoints: [0, 1, 3, 9, 27, 81], merge5Step: 1, neutralLiberty: 1, blocked: [], areaFlag: false, surroundGraceTurns: 0, annex: false, annexMaxSize: Infinity, instantRestore: false, swap: false };
+  const NEW_POINTS = { tierPoints: [0, 1, 4, 15, 50, 150], merge5Step: 2 };
+  const NEW_SURROUND = { neutralLiberty: 0.5, blocked: ['3,0', '0,3', '-3,3', '-3,0', '0,-3', '3,-3', '4,-2', '2,2', '-2,4', '-4,2', '-2,-2', '2,-4'] };
+  const PRESETS = {
+    A: Object.assign({}, OLD),                                                   // v4.5 baseline
+    B: Object.assign({}, OLD, NEW_POINTS),                                       // merge reward only
+    C: Object.assign({}, OLD, NEW_SURROUND),                                     // surround changes only
+    D: Object.assign({}, OLD, NEW_POINTS, NEW_SURROUND, { areaFlag: true }),     // all v4.6
+  };
+  PRESETS.E = Object.assign({}, PRESETS.D, { surroundGraceTurns: 3 });           // D + first-move surround grace
+  PRESETS.F = Object.assign({}, PRESETS.E, { annex: true });                     // E + sealed-region annex (no size cap)
+  PRESETS.F6 = Object.assign({}, PRESETS.E, { annex: true, annexMaxSize: 6 });   // E + annex, regions of at most 6 cells
+  PRESETS.G = Object.assign({}, PRESETS.E, { swap: true });                      // E + karma swap
+  PRESETS.H = Object.assign({}, PRESETS.E, { annex: true, swap: true });         // E + annex + swap (= default CONFIG)
+  function useConfig(p) {
+    const src = typeof p === 'string' ? PRESETS[p] : p;
+    if (!src) throw new Error('unknown preset ' + p);
+    for (const kk of Object.keys(src)) CONFIG[kk] = Array.isArray(src[kk]) ? src[kk].slice() : src[kk];
+    return CONFIG;
+  }
+
+  // ---------- maps ----------
+  // Square maps: ASCII rows, '.' playable, '#' rubble (X cell), ' ' no cell. Key "x,y" (x = column, y = row).
+  function resolveRows(rows) {
+    const cs = [], bl = [];
+    rows.forEach((row, y) => { for (let x = 0; x < row.length; x++) { const ch = row[x]; if (ch === '.') cs.push(key(x, y)); else if (ch === '#') { cs.push(key(x, y)); bl.push(key(x, y)); } } });
+    return { cells: cs, blocked: bl };
+  }
+  const hexCells = (pred, lo, hi) => { const o = []; for (let q = lo; q <= hi; q++) for (let r = lo; r <= hi; r++) if (pred(q, r)) o.push(key(q, r)); return o; };
+  const hexDist = (q, r) => Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r));
+  const turnsFor = (n) => Math.max(36, Math.min(60, 2 * Math.round(n / 2)));
+  const RULES_S = { tierPoints: [0, 1, 4, 15, 50, 150], merge5Step: 2, neutralLiberty: 0.5, emptyLiberty: 1, surroundBelow: 1, surroundGraceTurns: 'auto', freePlacement: true, areaFlag: true, annex: false, annexMaxSize: Infinity, instantRestore: false, swap: true };
+  const RULES_HEX = { tierPoints: [0, 1, 4, 15, 50, 150], merge5Step: 2, neutralLiberty: 0.5, emptyLiberty: 1, surroundBelow: 1, surroundGraceTurns: 'auto', freePlacement: true, areaFlag: true, annex: false, annexMaxSize: Infinity, instantRestore: false, swap: true };
+  // maxTurns per player count: 2p = legacy value; 3p = 3 x (18 for 48+ playable cells, else 16). Always a multiple of players.
+  const turnsByPlayers = (n2) => ({ 2: turnsFor(n2), 3: 3 * (n2 >= 48 ? 18 : 16) });
+  const sqDef = (id, name, rows) => { const r = resolveRows(rows); const n2 = r.cells.length - r.blocked.length; return Object.assign({ id, name, topology: 'square', rows }, r, { maxTurns: turnsFor(n2), maxTurnsByPlayers: turnsByPlayers(n2), inRandomPool: true, rules: Object.assign({}, RULES_S) }); };
+  const hexDef = (id, name, cs, bl, maxTurns) => { const n2 = cs.length - bl.length; const bp = turnsByPlayers(n2); if (maxTurns) bp[2] = maxTurns; return { id, name, topology: 'hex', rows: null, cells: cs, blocked: bl, maxTurns: maxTurns || turnsFor(n2), maxTurnsByPlayers: bp, inRandomPool: true, rules: Object.assign({}, RULES_HEX) }; };
+  const HEX4_BLOCKED = ['3,0', '0,3', '-3,3', '-3,0', '0,-3', '3,-3', '4,-2', '2,2', '-2,4', '-4,2', '-2,-2', '2,-4'];
+  const R4 = (q, r) => hexDist(q, r) <= 4;
+  const MAPS = [
+    sqDef('sq7', '사각 7×7', ['.......', '.......', '.......', '.......', '.......', '.......', '.......']),
+    sqDef('cross', '십자 성채', ['   ...   ', '   ...   ', '   ...   ', '.........', '.........', '.........', '   ...   ', '   ...   ', '   ...   ']),
+    sqDef('twin', '두 섬과 다리', ['....  ....', '..........', '....  ....', '..........', '....  ....']),
+    sqDef('ring', '회랑', ['........', '........', '..####..', '..####..', '..####..', '..####..', '........', '........']),
+    sqDef('lanes', '세 갈래 길', ['.........', '..#...#..', '..#...#..', '..#...#..', '..#...#..', '.........']),
+    hexDef('hex4', '육각 성소', hexCells(R4, -4, 4), HEX4_BLOCKED.slice(), 60),   // 60 turns kept from the original board
+    hexDef('hexring', '육각 고리', hexCells(R4, -4, 4), hexCells((q, r) => hexDist(q, r) <= 1, -1, 1)),
+    hexDef('rhombus', '마름모 평원', hexCells(() => true, 0, 6), []),
+  ];
+  MAPS.find((m) => m.id === 'ring').inRandomPool = false;   // the ring map is excluded from randomMap
+  PRESETS.S = Object.assign({}, RULES_S);
+  const mapById = (id) => MAPS.find((m) => m.id === id);
+  activate(mapById('hex4'));          // default geometry; CONFIG keeps its own defaults (preset H, maxTurns 60)
+  function useMap(id) {
+    const def = mapById(id);
+    if (!def) throw new Error('unknown map ' + id);
+    activate(def);
+    CONFIG.blocked = def.blocked.slice();
+    CONFIG.maxTurns = def.maxTurnsByPlayers[CONFIG.players === 2 ? 2 : 3];
+    applyMapRules(); applyRuleset();      // map rules first, then the active ruleset on top (call order never matters)
+    return currentMap();
+  }
+  const setKeys = (src) => { for (const kk of Object.keys(src)) CONFIG[kk] = Array.isArray(src[kk]) ? src[kk].slice() : src[kk]; };
+  const applyMapRules = () => setKeys(ACTIVE.rules);
+  const applyRuleset = () => setKeys(RULESETS[RULESET]);
+  // Rulesets layer on top of the active map's rules. std = map rules unchanged; min = minimal rules.
+  const RULESETS = { std: { aiLevel: 'hard' }, min: { swap: false, areaFlag: false, instantRestore: true, annex: false, aiLevel: 'easy' } };
+  const RULESETS_LABELS = { min: '쉬움', std: '어려움' };
+  // Deterministic map pick from the random pool (every map except 'ring') by an integer seed. Does not activate the map.
+  function randomMap(seed) {
+    const pool = MAPS.filter((m) => m.inRandomPool !== false);
+    const n = Number.isFinite(seed) ? Math.floor(Math.abs(seed)) : 0;
+    return pool[n % pool.length].id;
+  }
+  // Switch the player count (2 or 3) and re-derive the active map's maxTurns.
+  function usePlayers(n) {
+    if (n !== 2 && n !== 3) throw new Error('players must be 2 or 3');
+    CONFIG.players = n;
+    CONFIG.maxTurns = ACTIVE.maxTurnsByPlayers ? ACTIVE.maxTurnsByPlayers[n] : CONFIG.maxTurns;
+    return n;
+  }
+  function useRules(name) {
+    if (!RULESETS[name]) throw new Error('unknown ruleset ' + name);
+    RULESET = name;
+    applyMapRules(); applyRuleset();      // re-derive from the map so switching min -> std restores the map's own rules
+    return name;
+  }
+  const currentRules = () => RULESET;
+  function currentMap() { return Object.assign({}, ACTIVE, { cells: ACTIVE.cells.slice(), blocked: ACTIVE.blocked.slice(), playable: ACTIVE.cells.length - ACTIVE.blocked.length }); }
+  const topology = () => TOPO;
+  // UI helper for 질풍: { active: bonus select pending, nextIn: the seat's own select/merge turns until its next 질풍 (a select on that turn triggers it) or null }
+  function bonusInfo(state, seat) {
+    const o = seat === undefined ? state.toMove : seat;
+    if (!CONFIG.passives || !state.factions || state.factions[o] !== 'fairy' || state.result) return { active: false, nextIn: null };
+    const c = (state.fairyTurns || [])[o] || 0, every = CONFIG.passive.fairyEvery;
+    return { active: !!state.bonus && state.toMove === o, nextIn: every - (c % every) };
+  }
+
+  return {
+    bonusInfo, MAPS, RULESETS, RULESETS_LABELS, randomMap, usePlayers, useMap, useRules, currentRules, currentMap, topology, resolveRows, PRESETS, useConfig, findWins, areaRegions, swapTargets, CONFIG, MSG, newGame, cells, key, parse, neighbors, inBoard, cellAt,
+    simulate, apply, resign, legalActions, selectable, firstSelectPreview,
+    groups, score, scoreDetail, forecast, aiChoose, mergeHints,
+  };
+})();
+if (typeof module !== 'undefined') module.exports = AM;
+if (typeof window !== 'undefined') window.AM = AM;
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
+<script type="module">import * as THREE from 'three';
+{
+const AM = window.AM;
+const $ = s => document.querySelector(s);
+const S = 0.95, SQ3 = Math.sqrt(3);
+const FACTIONS = [
+  { id: 'fairy', name: '요정', main: '#6fe3b4', dark: '#1d6a54', glow: '#c4ffe9', note: '숲을 나는 날개' },
+  { id: 'demon', name: '악마', main: '#e0483e', dark: '#661a19', glow: '#ffae8f', note: '불씨 품은 뿔' },
+  { id: 'angel', name: '천사', main: '#f3d98a', dark: '#86672a', glow: '#fff7d6', note: '새벽빛 광륜' },
+  { id: 'human', name: '인간', main: '#6f9fe6', dark: '#24406d', glow: '#d4e5ff', note: '강철 투구의 의지' },
+  // 영혼 진영은 V.1 이후 제외 (주석 처리)
+  // { id: 'spirit', name: '영혼', main: '#a98cf2', dark: '#3e2c79', glow: '#e8dcff', note: '안개 속 떠도는 구' },
+];
+const AI_ORDER = [1, 3, 0, 2]; // 영혼(4) 제외
+const PV = AM.CONFIG.passive || {};
+const PASSIVE = { fairy: ['질풍', `${PV.fairyEvery ?? 3}번째 차례마다 중립 돌을 하나 더 고릅니다`], demon: ['약탈', `빼앗은 돌이 단계를 유지합니다 (최대 ${PV.demonKeepMax ?? 2}단계)`], angel: ['가호', `둘러싸인 내 무리를 ${PV.angelShields ?? 1}번 지켜냅니다`], human: ['결속', '돌 4개로도 머지할 수 있습니다'] };
+const COL = { act: '#5fd0ff', cap: '#ff5548', mat: '#ffd166', hover: '#ffffff' };
+
+// ---------- renderer ----------
+const canvas = $('#c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.BasicShadowMap;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#05080e');
+const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
+const LOOK = new THREE.Vector3(0, 1.1, -0.2);
+let camAz = 0.6, camAzTarget = 0, camElev = 0.62, shake = 0;
+
+
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  const pix = Math.max(2, Math.round(Math.min(h, w * 1.1) / 330));
+  renderer.setSize(Math.ceil(w / pix), Math.ceil(h / pix), false);
+  canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+  const a = w / h, portrait = a < 0.9;
+  const halfH = portrait ? Math.max(7.6, 7.3 / a) : Math.max(9.8, 12.4 / a);
+  camElev = portrait ? 0.86 : 0.62; LOOK.set(0, portrait ? 0.2 : 1.1, portrait ? 0.4 : -0.2);
+  cam.top = halfH; cam.bottom = -halfH; cam.left = -halfH * a; cam.right = halfH * a;
+  cam.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+function placeCam() {
+  const d = 40, sx = (Math.random() - .5) * shake, sy = (Math.random() - .5) * shake;
+  cam.position.set(Math.sin(camAz) * Math.cos(camElev) * d + sx, Math.sin(camElev) * d + sy, Math.cos(camAz) * Math.cos(camElev) * d);
+  cam.lookAt(LOOK);
+}
+
+// ---------- materials & textures ----------
+const grad = new THREE.DataTexture(new Uint8Array([105, 105, 105, 255, 175, 175, 175, 255, 255, 255, 255, 255]), 3, 1);
+grad.minFilter = grad.magFilter = THREE.NearestFilter; grad.needsUpdate = true;
+const toon = (color, o = {}) => new THREE.MeshToonMaterial({ color, gradientMap: grad, ...o });
+function ctex(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false;
+  t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const brick = ctex(32, 32, (g, w, h) => {
+  g.fillStyle = '#7d858c'; g.fillRect(0, 0, w, h);
+  for (let y = 0; y < 4; y++) for (let x = -1; x < 3; x++) {
+    const v = 150 + rnd() * 50 | 0; g.fillStyle = `rgb(${v},${v + 6},${v + 12})`;
+    g.fillRect(x * 16 + (y % 2) * 8, y * 8, 15, 7);
+  }
+});
+brick.repeat.set(0.6, 0.6);
+const lattice = ctex(16, 32, (g, w, h) => {
+  g.fillStyle = '#bff6ff'; g.fillRect(0, 0, w, h);
+  g.strokeStyle = '#2a6f86'; g.lineWidth = 1;
+  for (let i = -32; i < 48; i += 6) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + 32, 32); g.stroke(); g.beginPath(); g.moveTo(i + 32, 0); g.lineTo(i, 32); g.stroke(); }
+});
+const shaftTex = ctex(4, 32, (g, w, h) => {
+  const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+});
+shaftTex.magFilter = shaftTex.minFilter = THREE.LinearFilter;
+const outlineMat = new THREE.MeshBasicMaterial({ color: '#04060a', side: THREE.BackSide });
+function withOutline(mesh, k = 1.14) {
+  const o = new THREE.Mesh(mesh.geometry, outlineMat); o.scale.setScalar(k); o.raycast = () => {}; mesh.add(o); return mesh;
+}
+
+// ---------- lights ----------
+scene.add(new THREE.HemisphereLight('#3b5f8f', '#0a0e14', 1.4));
+const moon = new THREE.DirectionalLight('#a9d2ff', 2.6);
+moon.position.set(-5, 15, -11); moon.castShadow = true;
+Object.assign(moon.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 1, far: 50 });
+moon.shadow.mapSize.set(1024, 1024); moon.shadow.bias = -0.002;
+scene.add(moon);
+const fill = new THREE.DirectionalLight('#6a7fb0', 0.9); fill.position.set(4, 8, 12); scene.add(fill);
+
+// ---------- diorama ----------
+const world = new THREE.Group(); scene.add(world);
+const play = new THREE.Group(); world.add(play); // board + pieces (rotates; walls stay)
+let playRot = 0;
+const stoneMat = toon('#3a4a56', { map: brick });
+const darkStone = toon('#33424d', { map: brick });
+const moss = toon('#4f7a3a'), moss2 = toon('#6c9a3f');
+function box(w, h, d, mat, x, y, z, parent = world) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z);
+  m.castShadow = m.receiveShadow = true; parent.add(m); return m;
+}
+// platform + floating rock
+const plat = new THREE.Mesh(new THREE.CylinderGeometry(8.8, 8.6, 1, 30), [toon('#3a4a56', { map: brick }), toon('#33414b'), toon('#33414b')]);
+plat.position.y = -0.5; plat.receiveShadow = true; world.add(plat);
+const rock = new THREE.Mesh(new THREE.ConeGeometry(8.6, 4.5, 14), toon('#141b23'));
+rock.rotation.x = Math.PI; rock.position.y = -3.25; world.add(rock);
+// rim blocks with a gap for stairs
+for (let a = 0; a < 360; a += 9) {
+  if (Math.abs(a - 90) < 15 || rnd() < 0.12) continue;
+  const t = a * Math.PI / 180, r = 8.35, hgt = 0.35 + rnd() * 0.4;
+  const b = box(1.15, hgt, 0.55, rnd() < .3 ? darkStone : stoneMat, Math.cos(t) * r, hgt / 2, Math.sin(t) * r);
+  b.rotation.y = -t + Math.PI / 2;
+  if (rnd() < .35) box(0.5, 0.12, 0.4, rnd() < .5 ? moss : moss2, b.position.x, hgt + 0.05, b.position.z);
+}
+for (let i = 0; i < 3; i++) box(2.6 - i * 0.2, 0.35, 0.7, toon('#56666f', { map: brick }), 0, -0.18 - i * 0.35, 9.0 + i * 0.7);
+// broken columns
+[[150, 1.6], [30, 0.9], [205, 2.4], [335, 1.2]].forEach(([a, h]) => {
+  const t = a * Math.PI / 180;
+  const c = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, h, 8), stoneMat);
+  c.position.set(Math.cos(t) * 7.4, h / 2, Math.sin(t) * 7.4); c.castShadow = c.receiveShadow = true; world.add(c); withOutline(c, 1.08);
+});
+// gothic wall bays
+const shafts = [];
+const glassMat = new THREE.MeshBasicMaterial({ map: lattice, color: '#9fe9ff' });
+const shaftMat = new THREE.MeshBasicMaterial({ map: shaftTex, color: '#8fdcff', transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+function bayGeo(h) {
+  const s = new THREE.Shape(); s.moveTo(-2, 0); s.lineTo(2, 0); s.lineTo(2, h); s.lineTo(-2, h); s.closePath();
+  const p = new THREE.Path(); p.moveTo(-0.6, 1.6); p.lineTo(-0.6, 3.8); p.quadraticCurveTo(-0.6, 4.4, 0, 4.85); p.quadraticCurveTo(0.6, 4.4, 0.6, 3.8); p.lineTo(0.6, 1.6); p.closePath();
+  s.holes.push(p);
+  return new THREE.ExtrudeGeometry(s, { depth: 0.6, bevelEnabled: false });
+}
+const lanternLights = [];
+const bayAngles = [192, 216, 240, 264, 288, 312, 336];
+bayAngles.forEach((a, i) => {
+  const t = a * Math.PI / 180, R = 9.25, edge = i === 0 || i === 6;
+  const h = edge ? 4.6 : 6.2;
+  const g = new THREE.Group(); g.position.set(Math.cos(t) * R, 0, Math.sin(t) * R); g.lookAt(0, 0, 0); world.add(g);
+  const wall = new THREE.Mesh(bayGeo(h), stoneMat); wall.castShadow = wall.receiveShadow = true; g.add(wall);
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 3.3), glassMat); glass.position.set(0, 3.25, 0.3); g.add(glass);
+  box(0.62, h + 0.5, 0.95, darkStone, 2, (h + 0.5) / 2, 0.35, g);
+  if (!edge) {
+    box(4.4, 0.35, 1.0, darkStone, 0, h + 0.15, 0.35, g);
+    for (let k = -1; k <= 1; k++) if (rnd() < .8) box(0.5, 0.45, 0.6, stoneMat, k * 1.4, h + 0.55, 0.35, g);
+    // sill + hanging vines
+    box(1.6, 0.18, 0.4, darkStone, 0, 1.5, 0.75, g);
+    for (let v = 0; v < 4; v++) { const len = 0.6 + rnd() * 2.2; box(0.14, len, 0.1, rnd() < .5 ? moss : moss2, -1.7 + rnd() * 3.4, h - len / 2, 0.68, g); }
+    // light shaft
+    const wp = new THREE.Vector3(0, 3.2, 0.4); g.localToWorld(wp);
+    const fp = new THREE.Vector3(wp.x * 0.42, 0.05, wp.z * 0.42);
+    const L = wp.distanceTo(fp);
+    const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 1.35, L, 10, 1, true), shaftMat);
+    sh.position.copy(wp).add(fp).multiplyScalar(0.5);
+    sh.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), fp.clone().sub(wp).normalize());
+    sh.raycast = () => {}; world.add(sh); shafts.push(sh);
+  }
+  if (i === 1 || i === 5) {
+    const lp = new THREE.Vector3(2, 2.6, 0.95); const lan = box(0.32, 0.42, 0.32, new THREE.MeshBasicMaterial({ color: '#ffc46b' }), lp.x, lp.y, lp.z, g);
+    lan.castShadow = false;
+    const pl = new THREE.PointLight('#ff9d4d', 14, 9, 1.2); pl.position.set(2, 2.6, 1.6); g.add(pl); lanternLights.push(pl);
+  }
+});
+// dust motes
+const DUST = 260, dPos = new Float32Array(DUST * 3), dSeed = [];
+for (let i = 0; i < DUST; i++) {
+  const t = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * 8.2;
+  dPos.set([Math.cos(t) * r, rnd() * 6, Math.sin(t) * r - 1.5], i * 3); dSeed.push(rnd() * 10);
+}
+const dGeo = new THREE.BufferGeometry(); dGeo.setAttribute('position', new THREE.BufferAttribute(dPos, 3));
+const dust = new THREE.Points(dGeo, new THREE.PointsMaterial({ color: '#cdeeff', size: 1, sizeAttenuation: false, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false }));
+world.add(dust);
+
+// ---------- board (rebuilt per map) ----------
+const tiles = [], tileTop = {}, overlays = {};
+let boardG = new THREE.Group(); play.add(boardG);
+const SQ = 1.36;
+const topo = () => (AM.topology ? AM.topology() : 'hex');
+const GEO = {
+  hex: (() => { const f = new THREE.CircleGeometry(S * 0.8, 6); f.rotateZ(Math.PI / 2); f.rotateX(-Math.PI / 2); const r = new THREE.RingGeometry(S * 0.66, S * 0.86, 6); r.rotateZ(Math.PI / 2); r.rotateX(-Math.PI / 2); const h = new THREE.CircleGeometry(S * 0.62, 6); h.rotateZ(Math.PI / 2); h.rotateX(-Math.PI / 2); return { fill: f, ring: r, hole: h }; })(),
+  square: (() => { const f = new THREE.PlaneGeometry(SQ * 0.82, SQ * 0.82); f.rotateX(-Math.PI / 2); const r = new THREE.RingGeometry(SQ * 0.42, SQ * 0.6, 4, 1); r.rotateZ(Math.PI / 4); r.rotateX(-Math.PI / 2); const h = new THREE.PlaneGeometry(SQ * 0.66, SQ * 0.66); h.rotateX(-Math.PI / 2); return { fill: f, ring: r, hole: h }; })(),
+};
+const tileShades = ['#55666f', '#4b5b64', '#5d6d75'];
+let center = [0, 0];
+const rawXZ = k => { const [a, b] = AM.parse(k); return topo() === 'square' ? [a * SQ, b * SQ] : [S * SQ3 * (a + b / 2), S * 1.5 * b]; };
+const cellXZ = k => { const [x, z] = rawXZ(k); return [x - center[0], z - center[1]]; };
+const rubbleMat = toon('#3d4851', { map: brick }), pitMat = toon('#161d25');
+function buildBoard() {
+  play.remove(boardG); boardG = new THREE.Group(); play.add(boardG);
+  tiles.length = 0; for (const k in tileTop) delete tileTop[k]; for (const k in overlays) delete overlays[k];
+  const sq = topo() === 'square', G = sq ? GEO.square : GEO.hex;
+  const blocked = new Set((AM.CONFIG.blocked || []).map(b => Array.isArray(b) ? AM.key(b[0], b[1]) : b));
+  const xs = [], zs = []; for (const [a, b] of AM.cells) { const [x, z] = rawXZ(AM.key(a, b)); xs.push(x); zs.push(z); }
+  center = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...zs) + Math.max(...zs)) / 2];
+  seed = 7;
+  for (const [a, b] of AM.cells) {
+    const k = AM.key(a, b), [x, z] = cellXZ(k), dead = blocked.has(k), h = dead ? 0.05 : 0.26 + rnd() * 0.08;
+    const shade = sq ? tileShades[(a + b) % 2 ? 1 : 0] : tileShades[((a - b) % 3 + 3) % 3];
+    const geo = sq ? new THREE.BoxGeometry(SQ * (dead ? 0.8 : 0.94), h, SQ * (dead ? 0.8 : 0.94)) : new THREE.CylinderGeometry(S * (dead ? 0.8 : 0.93), S * 0.96, h, 6);
+    const m = new THREE.Mesh(geo, dead ? pitMat : toon(shade));
+    if (dead) for (let i = 0; i < 4; i++) { const s = 0.14 + rnd() * 0.18, c = box(s, s * 0.8, s, rubbleMat, x + (rnd() - .5) * 0.9, h + s * 0.35, z + (rnd() - .5) * 0.8, boardG); c.rotation.set(rnd(), rnd() * 3, rnd()); withOutline(c, 1.12); }
+    m.position.set(x, h / 2, z); m.receiveShadow = true; m.castShadow = true; m.userData.key = k;
+    boardG.add(m); tiles.push(m); tileTop[k] = h;
+    const f = new THREE.Mesh(G.fill, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.5, depthWrite: false }));
+    const g = new THREE.Mesh(G.ring, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }));
+    f.position.set(x, h + 0.012, z); g.position.set(x, h + 0.02, z); f.visible = g.visible = false; f.raycast = g.raycast = () => {};
+    boardG.add(f, g); overlays[k] = { f, g };
+  }
+}
+buildBoard();
+const posOf = (k, lift = 0) => { const [x, z] = cellXZ(k); return new THREE.Vector3(x, (tileTop[k] ?? 0.3) + lift, z); };
+
+// ---------- stones ----------
+const G3 = {
+  base: new THREE.CylinderGeometry(0.4, 0.46, 0.14, 8), kbase: new THREE.CylinderGeometry(0.5, 0.56, 0.18, 8),
+  head: new THREE.IcosahedronGeometry(0.2, 0), crystal: new THREE.OctahedronGeometry(0.26, 0),
+  ring: new THREE.TorusGeometry(0.3, 0.05, 4, 10), halo: new THREE.TorusGeometry(0.2, 0.035, 4, 12),
+  horn: new THREE.ConeGeometry(0.06, 0.22, 4), wing: new THREE.BoxGeometry(0.04, 0.22, 0.3),
+  helm: new THREE.CylinderGeometry(0.17, 0.22, 0.14, 4), orb: new THREE.OctahedronGeometry(0.09, 0),
+  spike: new THREE.ConeGeometry(0.06, 0.2, 4), pip: new THREE.BoxGeometry(0.08, 0.08, 0.08),
+  rune: (() => { const g = new THREE.RingGeometry(0.62, 0.74, 6); g.rotateX(-Math.PI / 2); return g; })(),
+};
+const bodyGeo = {};
+const HGT = [0.42, 0.62, 0.82, 1.02, 1.24];
+function getBody(t, k) { const key = t + (k ? 'k' : ''); return bodyGeo[key] ||= new THREE.CylinderGeometry(k ? 0.24 : 0.2, k ? 0.36 : 0.3, HGT[t - 1] + (k ? 0.25 : 0), 6); }
+const matCache = {};
+const fmat = (f, kind) => matCache[f + kind] ||= kind === 'main' ? toon(FACTIONS[f].main) : kind === 'dark' ? toon(FACTIONS[f].dark)
+  : kind === 'glow' ? new THREE.MeshBasicMaterial({ color: FACTIONS[f].glow }) : kind === 'gold' ? toon('#f2c45a') : new THREE.MeshBasicMaterial({ color: FACTIONS[f].main, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false });
+
+function makeStone(st, f) {
+  const g = new THREE.Group(), k = st.karma, t = st.tier;
+  const add = (geo, mat, x, y, z, ol = 1.14) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; if (ol) withOutline(m, ol); g.add(m); return m; };
+  const bh = HGT[t - 1] + (k ? 0.25 : 0);
+  add(k ? G3.kbase : G3.base, fmat(f, 'dark'), 0, k ? 0.09 : 0.07, 0, 1.1);
+  add(getBody(t, k), fmat(f, 'main'), 0, (k ? 0.18 : 0.14) + bh / 2, 0, 1.1);
+  const top = (k ? 0.18 : 0.14) + bh;
+  const head = add(t >= 5 || k ? G3.crystal : G3.head, fmat(f, t >= 3 || k ? 'glow' : 'main'), 0, top + 0.18, 0, 1.18);
+  if (t >= 3) { const r = add(G3.ring, fmat(f, 'dark'), 0, top * 0.55, 0, 0); r.rotation.x = Math.PI / 2; }
+  const orn = FACTIONS[f].id, hy = top + 0.18;
+  if (orn === 'fairy') { const a = add(G3.wing, fmat(f, 'glow'), 0.22, hy, 0, 0), b = add(G3.wing, fmat(f, 'glow'), -0.22, hy, 0, 0); a.rotation.z = -0.6; b.rotation.z = 0.6; }
+  if (orn === 'demon') { const a = add(G3.horn, fmat(f, 'dark'), 0.12, hy + 0.2, 0), b = add(G3.horn, fmat(f, 'dark'), -0.12, hy + 0.2, 0); a.rotation.z = -0.5; b.rotation.z = 0.5; }
+  if (orn === 'angel') { const h = add(G3.halo, fmat(f, 'glow'), 0, hy + 0.32, 0, 0); h.rotation.x = Math.PI / 2; g.userData.halo = h; }
+  if (orn === 'human') add(G3.helm, fmat(f, 'dark'), 0, hy + 0.12, 0, 1.12);
+  if (orn === 'spirit') g.userData.bob = head;
+  if (k) {
+    for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; add(G3.spike, fmat(f, 'gold'), Math.cos(a) * 0.2, hy + 0.3, Math.sin(a) * 0.2, 0); }
+    const rune = new THREE.Mesh(G3.rune, fmat(f, 'add')); rune.position.y = 0.02; rune.raycast = () => {}; g.add(rune); g.userData.rune = rune;
+  }
+  if (t >= 4) {
+    const orbs = []; for (let i = 0; i < t - 3; i++) orbs.push(add(G3.orb, fmat(f, 'glow'), 0, 0, 0, 0)); g.userData.orbs = orbs; g.userData.orbY = top * 0.75;
+  }
+  for (let i = 0; i < t; i++) { const a = Math.PI / 2 + (i - (t - 1) / 2) * 0.42; add(G3.pip, i < t ? fmat(f, 'gold') : null, Math.cos(a) * (k ? 0.5 : 0.41), (k ? 0.2 : 0.16), Math.sin(a) * (k ? 0.5 : 0.41), 0); }
+  g.userData.phase = rnd() * 6;
+  return g;
+}
+
+// ---------- number sprites ----------
+const numTex = {};
+function numSprite(n) {
+  const t = numTex[n] ||= ctex(12, 12, (g) => { g.fillStyle = '#ffd166'; g.fillRect(1, 1, 10, 10); g.fillStyle = '#1a1206'; g.font = 'bold 10px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), 6, 6.5); });
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false })); s.scale.set(0.5, 0.5, 1); s.renderOrder = 10; return s;
+}
+const sprites = [];
+
+// ---------- animation ----------
+const anims = [];
+const tween = (dur, fn, done, delay = 0) => anims.push({ t: -delay, dur, fn, done });
+const easeOut = x => 1 - (1 - x) ** 3, easeBack = x => 1 + 2.4 * (x - 1) ** 3 + 1.4 * (x - 1) ** 2;
+const shards = [];
+function burst(p, color, n = 14) {
+  const mat = new THREE.MeshBasicMaterial({ color });
+  for (let i = 0; i < n; i++) {
+    const m = new THREE.Mesh(G3.pip, mat); m.position.copy(p).add(new THREE.Vector3(0, 0.4, 0));
+    m.userData.v = new THREE.Vector3((Math.random() - .5) * 5, 2 + Math.random() * 4, (Math.random() - .5) * 5); m.userData.life = 0.8;
+    play.add(m); shards.push(m);
+  }
+}
+
+// ---------- neutral stones & empty holes ----------
+const neutralMat = toon('#ddd4bf'), neutralTop = toon('#f1ead8');
+const NG = { body: new THREE.CylinderGeometry(0.33, 0.38, 0.16, 8), top: (() => { const g = new THREE.IcosahedronGeometry(0.27, 1); g.scale(1, 0.38, 1); return g; })() };
+const holeMat = new THREE.MeshBasicMaterial({ color: '#06090f' });
+const dotTex = ctex(4, 4, g => { g.fillStyle = '#5fd0ff'; g.fillRect(0, 0, 4, 4); g.fillStyle = '#e8fbff'; g.fillRect(1, 1, 2, 2); });
+function makeNeutral(k) {
+  const g = new THREE.Group();
+  const b = new THREE.Mesh(NG.body, neutralMat); b.position.y = 0.08; b.castShadow = true; withOutline(b, 1.12); g.add(b);
+  const t = new THREE.Mesh(NG.top, neutralTop); t.position.y = 0.17; t.castShadow = true; withOutline(t, 1.1); g.add(t);
+  g.userData.key = k; g.position.copy(posOf(k)); return g;
+}
+function makeHole(k) {
+  const g = new THREE.Group(); g.userData.key = k;
+  const h = new THREE.Mesh((topo() === 'square' ? GEO.square : GEO.hex).hole, holeMat); h.position.y = 0.015; g.add(h);
+  const d = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTex, depthTest: false })); d.scale.set(0.16, 0.16, 1); d.position.set(0, 0.35, 0); d.renderOrder = 9; g.add(d); g.userData.dot = d;
+  g.position.copy(posOf(k)); return g;
+}
+
+// ---------- sound (Web Audio synthesis, no files) ----------
+const SFX = (() => {
+  let ctx = null, master = null, muted = false;
+  try { muted = localStorage.getItem('am.mute') === '1'; } catch (e) {}
+  const init = () => { if (ctx) return; try { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = 0.5; master.connect(ctx.destination); } catch (e) {} };
+  const ok = () => ctx && !muted;
+  function tone(f, t0, dur, { type = 'sine', vol = 0.3, slide = 0, attack = 0.005 } = {}) {
+    const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + t0;
+    o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f * slide), t + dur);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02);
+  }
+  function noise(t0, dur, { vol = 0.25, freq = 1200, q = 1, type = 'bandpass', sweep = 0 } = {}) {
+    const n = Math.floor(ctx.sampleRate * dur), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), t = ctx.currentTime + t0;
+    s.buffer = b; f.type = type; f.frequency.setValueAtTime(freq, t); f.Q.value = q; if (sweep) f.frequency.exponentialRampToValueAtTime(freq * sweep, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+    s.connect(f); f.connect(g); g.connect(master); s.start(t);
+  }
+  const N = semi => 523.25 * Math.pow(2, semi / 12);
+  const P = {
+    click: () => tone(1200, 0, 0.04, { type: 'square', vol: 0.06 }),
+    select: () => { tone(560, 0, 0.09, { type: 'triangle', vol: 0.32, slide: 0.55 }); noise(0, 0.03, { vol: 0.12, freq: 3000 }); },
+    convert: n => { for (let i = 0; i < Math.min(n, 6); i++) tone(N(7 + i * 2), 0.06 + i * 0.05, 0.12, { type: 'sine', vol: 0.14 }); },
+    merge: tier => { const b = (tier - 1) * 3; [0, 4, 7, 12].forEach((s, i) => tone(N(b + s), i * 0.06, 0.5, { type: i % 2 ? 'triangle' : 'sine', vol: 0.18 })); noise(0, 0.25, { vol: 0.05, freq: 6000, sweep: 0.3 }); },
+    surround: () => { tone(160, 0, 0.35, { type: 'sawtooth', vol: 0.16, slide: 0.4 }); noise(0, 0.3, { vol: 0.3, freq: 700, sweep: 0.3, q: 0.7 }); tone(N(-5), 0.25, 0.3, { type: 'square', vol: 0.07 }); },
+    karmaDown: () => { tone(110, 0, 1.1, { type: 'sine', vol: 0.45, slide: 0.35 }); noise(0, 0.9, { vol: 0.35, freq: 400, type: 'lowpass', sweep: 0.2 }); },
+    swap: () => { noise(0, 0.32, { vol: 0.18, freq: 500, sweep: 6, q: 3 }); tone(N(12), 0.2, 0.15, { vol: 0.1 }); },
+    restore: () => tone(1760, 0, 0.12, { vol: 0.07 }),
+    annex: n => { for (let i = 0; i < Math.min(n, 5); i++) tone(N(i * 3), i * 0.04, 0.14, { type: 'triangle', vol: 0.12 }); },
+    bad: () => { tone(150, 0, 0.09, { type: 'square', vol: 0.12 }); tone(120, 0.11, 0.12, { type: 'square', vol: 0.12 }); },
+    pass: () => tone(330, 0, 0.18, { type: 'triangle', vol: 0.15, slide: 0.8 }),
+    myTurn: () => { tone(N(12), 0, 0.25, { vol: 0.08 }); tone(N(19), 0.08, 0.3, { vol: 0.06 }); },
+    shield: () => { [12, 16, 19, 24].forEach((s, i) => tone(N(s), i * 0.03, 0.7, { type: 'sine', vol: 0.12 })); noise(0, 0.4, { vol: 0.06, freq: 8000, sweep: 0.5 }); },
+    win: () => [0, 4, 7, 12, 16].forEach((s, i) => tone(N(s), i * 0.12, 0.6, { type: 'triangle', vol: 0.2 })),
+    lose: () => [7, 3, 0, -5].forEach((s, i) => tone(N(s), i * 0.18, 0.7, { type: 'sine', vol: 0.2 })),
+    draw: () => [0, 7, 0].forEach((s, i) => tone(N(s), i * 0.2, 0.5, { type: 'triangle', vol: 0.16 })),
+  };
+  return {
+    init, play: (k, a) => { if (ok() && P[k]) try { if (ctx.state === 'suspended') ctx.resume(); P[k](a); } catch (e) {} },
+    toggle() { muted = !muted; try { localStorage.setItem('am.mute', muted ? '1' : '0'); } catch (e) {} return muted; }, get muted() { return muted; },
+  };
+})();
+addEventListener('pointerdown', () => SFX.init(), { capture: true });
+function err(msg) { toast(msg); SFX.play('bad'); }
+
+// ---------- game state ----------
+const meshes = new Map();      // stone id -> group
+const neutrals = new Map();    // key -> group
+const holes = new Map();       // key -> group
+let state = null, pf = 0, aif = [1, 3], first = 0, screen = 'title', busy = false, drag = null, aiMark = null, gid = 0, hoverKey = null, infoKey = null;
+const facOf = owner => owner === 0 ? pf : (aif[owner - 1] ?? aif[0]);
+const NP = () => AM.CONFIG.players || 2;
+const elimList = () => (state && (state.eliminated || state.out)) || [];
+const alive = o => !elimList().includes(o);
+const nameOf = o => o === 0 ? '나' : FACTIONS[facOf(o)].name + ' (COM)';
+const facIds = () => [0, 1, 2].slice(0, NP()).map(o => FACTIONS[facOf(o)].id);
+const myFac = () => FACTIONS[pf].id;
+const nameIs = o => o === 0 ? '내' : FACTIONS[facOf(o)].name;
+const C = k => state.board[k];
+const isN = k => C(k)?.t === 'N', isE = k => C(k)?.t === 'E', isS = k => C(k)?.t === 'S';
+const own = k => isS(k) && C(k).owner === 0;
+
+function popIn(m, delay = 0, after) { m.scale.setScalar(0.01); tween(0.3, x => m.scale.setScalar(Math.max(0.01, easeBack(x))), after, delay); }
+function shrinkOut(m, delay = 0, burstColor) {
+  const p = m.position.clone();
+  tween(0.16, x => m.scale.setScalar(Math.max(0.01, 1 - x)), () => { play.remove(m); if (burstColor) burst(p, burstColor, 12); }, delay);
+}
+function sync(prev, next, events = []) {
+  const merge = events.find(e => e.type === 'merge');
+  const surSet = new Set(events.filter(e => e.type === 'surroundConvert').flatMap(e => e.cells));
+  const conv = new Set(events.flatMap(e => e.converted || (e.type === 'annex' ? e.cells : [])));
+  const restored = new Set(events.filter(e => e.type === 'emptyRestored').flatMap(e => e.cells));
+  const alive = new Set();
+  for (const k in next.board) {
+    const c = next.board[k];
+    // neutral
+    if (c.t === 'N') {
+      if (!neutrals.has(k)) {
+        const n = makeNeutral(k); play.add(n); neutrals.set(k, n);
+        if (prev && restored.has(k)) { n.scale.setScalar(0.01); tween(0.24, x => n.scale.setScalar(x < 0.5 ? 0.5 : 1), null, 0.5); }
+      }
+    } else if (neutrals.has(k)) { const n = neutrals.get(k); neutrals.delete(k); prev ? shrinkOut(n, 0) : play.remove(n); }
+    // hole
+    if (c.t === 'E') { if (!holes.has(k)) { const h = makeHole(k); play.add(h); holes.set(k, h); } }
+    else if (holes.has(k)) { const h = holes.get(k); holes.delete(k); play.remove(h); }
+    // stone
+    if (c.t === 'S') {
+      alive.add(c.id);
+      const ex = meshes.get(c.id);
+      if (ex && ex.userData.key !== k) { const from = ex.position.clone(), to = posOf(k); ex.userData.key = k; tween(0.32, x => { ex.position.lerpVectors(from, to, easeOut(x)); ex.position.y += Math.sin(Math.PI * x) * 1.2; }); }
+      if (!meshes.has(c.id)) {
+        const m = makeStone(c, facOf(c.owner)); m.userData.key = k; m.userData.id = c.id; m.position.copy(posOf(k)); play.add(m); meshes.set(c.id, m);
+        if (!prev) continue;
+        if (merge && merge.result === k) popIn(m, 0.28, () => burst(posOf(k), FACTIONS[facOf(c.owner)].glow, 10));
+        else if (surSet.has(k)) popIn(m, 0.42);
+        else popIn(m, conv.has(k) ? 0.12 + Math.random() * 0.12 : 0);
+      }
+    }
+  }
+  for (const [id, m] of [...meshes]) {
+    if (alive.has(id)) continue;
+    meshes.delete(id);
+    const k = m.userData.key, owner = prev?.board[k]?.owner ?? 0;
+    if (merge && merge.cells.includes(k)) {
+      const from = m.position.clone(), to = posOf(merge.result);
+      tween(0.28, x => { m.position.lerpVectors(from, to, x * x); m.scale.setScalar(1 - x * 0.7); }, () => play.remove(m));
+    } else if (prev) { if (surSet.has(k)) flashCell(k); shrinkOut(m, surSet.has(k) ? 0.2 : 0, FACTIONS[facOf(owner)].main); }
+    else play.remove(m);
+  }
+}
+const terrMat = {};
+function updateTerritory() {
+  if (!AM.areaRegions || !state) return;
+  const own = {}; for (const r of AM.areaRegions(state)) if (r.owner === 0 || r.owner === 1) r.cells.forEach(k => own[k] = r.owner);
+  neutrals.forEach((n, k) => {
+    const o = own[k], top = n.children[1], body = n.children[0];
+    if (o === undefined || !state.hasKarma.every(Boolean)) { top.material = neutralTop; body.material = neutralMat; return; }
+    const f = facOf(o), key = f + 't';
+    terrMat[key] ||= [toon(new THREE.Color('#f1ead8').lerp(new THREE.Color(FACTIONS[f].main), 0.55)), toon(new THREE.Color('#ddd4bf').lerp(new THREE.Color(FACTIONS[f].dark), 0.35))];
+    top.material = terrMat[key][0]; body.material = terrMat[key][1];
+  });
+}
+function flashCell(k) { const o = overlays[k].g; o.material.color.set(COL.cap); o.visible = true; tween(0.5, x => { o.material.opacity = 1 - x; }, () => { o.visible = false; o.material.opacity = 1; }); }
+function clearBoard() { [...meshes.values(), ...neutrals.values(), ...holes.values()].forEach(m => play.remove(m)); meshes.clear(); neutrals.clear(); holes.clear(); }
+
+// ---------- highlights ----------
+const resultGhosts = [];
+function clearHL() { for (const k in overlays) overlays[k].f.visible = overlays[k].g.visible = false; sprites.forEach(s => play.remove(s)); sprites.length = 0; resultGhosts.forEach(g => play.remove(g)); resultGhosts.length = 0; }
+function hl(k, kind, color, op) { const o = overlays[k][kind]; o.material.color.set(color); o.material.opacity = op ?? (kind === 'f' ? 0.45 : 1); o.visible = true; }
+const myTurnIdle = () => canAct() && !drag;
+function refreshHL() {
+  clearHL();
+  if (aiMark) { aiMark.cells.forEach(k => hl(k, 'g', aiMark.color)); if (aiMark.to) hl(aiMark.to, 'f', aiMark.color); return; }
+  if (!state || screen !== 'game') return;
+  if (drag) {
+    drag.mats.forEach((k, i) => { hl(k, 'g', COL.mat); const s = numSprite(i + 1); s.position.copy(posOf(k, 1.9)); play.add(s); sprites.push(s); });
+    candMats().forEach(k => hl(k, 'f', COL.mat, 0.3));
+    if (drag.mats.length >= 2 && drag.hover && drag.mats.includes(drag.hover)) showResultGhost(drag.hover);
+    return;
+  }
+  if (!canAct()) return;
+  if (inSwap()) {
+    const kc = Object.keys(state.board).find(k => own(k) && C(k).karma); if (kc) hl(kc, 'g', '#c58cff');
+    swapTargets().forEach(k => hl(k, k === hoverKey ? 'f' : 'g', '#c58cff', k === hoverKey ? 0.6 : 0.8));
+    return;
+  }
+  const sel = AM.selectable(state);
+  sel.forEach(k => hl(k, 'f', COL.act, 0.16));
+  if (hoverKey && isN(hoverKey) && sel.includes(hoverKey)) {
+    if (!state.hasKarma[0]) { hl(hoverKey, 'g', COL.mat); AM.firstSelectPreview(state, hoverKey).forEach(k => k !== hoverKey && hl(k, 'f', COL.act, 0.6)); }
+    else hl(hoverKey, 'f', COL.act, 0.6);
+  }
+  const mh = AM.mergeHints(state, 0);
+  mh.pairs.flat().forEach(k => hl(k, 'g', '#5c5236', 0.6));
+  mh.triples.flat().forEach(k => hl(k, 'g', '#a8893f', 0.8));
+}
+function showResultGhost(k) {
+  const t = C(drag.mats[0]).tier, karma = drag.mats.some(m => C(m).karma);
+  if (!okSize(drag.mats.length)) return;
+  const g = makeStone({ tier: Math.min(5, t + (drag.mats.length === 5 ? 2 : 1)), karma, owner: 0 }, pf);
+  g.traverse(o => { if (o.material && o.material !== outlineMat) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.55; } });
+  g.position.copy(posOf(k, 0.9)); play.add(g); resultGhosts.push(g);
+}
+function candMats() {
+  if (!drag || drag.mats.length >= 5) return [];
+  const t = C(drag.mats[0]).tier; if (t >= AM.CONFIG.maxTier) return [];
+  return Object.keys(state.board).filter(k => own(k) && !drag.mats.includes(k) && C(k).tier === t && drag.mats.some(m => AM.neighbors(m).includes(k)));
+}
+
+// ---------- picking ----------
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function setRay(cx, cy) { const r = canvas.getBoundingClientRect(); ndc.set((cx - r.left) / r.width * 2 - 1, -(cy - r.top) / r.height * 2 + 1); ray.setFromCamera(ndc, cam); }
+function pick(cx, cy) {
+  setRay(cx, cy);
+  const hit = ray.intersectObjects([...meshes.values(), ...neutrals.values()], true)[0];
+  if (hit) { let o = hit.object; while (o && !o.userData.key) o = o.parent; if (o) return o.userData.key; }
+  const th = ray.intersectObjects(tiles, false)[0];
+  return th ? th.object.userData.key : null;
+}
+
+// ---------- input: click select, drag merge ----------
+const canAct = () => screen === 'game' && !busy && state && !state.result && state.toMove === 0;
+let down = null, lastPt = null, swapMode = false, mapId = AM.MAPS ? AM.MAPS[0].id : null, rulesId = 'min';
+const swapTargets = () => AM.swapTargets ? AM.swapTargets(state) : [];
+const inSwap = () => canAct() && (swapMode || state.half);
+canvas.addEventListener('pointerdown', e => {
+  if (e.button !== 0 || screen !== 'game') return;
+  const k = pick(e.clientX, e.clientY);
+  down = { x: e.clientX, y: e.clientY, k, id: e.pointerId };
+  lastPt = { x: e.clientX, y: e.clientY };
+  if (k && own(k) && canAct() && !inSwap()) {
+    canvas.setPointerCapture(e.pointerId);
+    drag = { mats: [k], hover: k, moved: false }; onDragUpdate();
+  }
+});
+canvas.addEventListener('pointermove', e => {
+  if (drag) {
+    // interpolate along the pointer path so fast drags visit every cell
+    const dx = e.clientX - lastPt.x, dy = e.clientY - lastPt.y, steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 6));
+    for (let i = 1; i <= steps; i++) visit(pick(lastPt.x + dx * i / steps, lastPt.y + dy * i / steps));
+    lastPt = { x: e.clientX, y: e.clientY };
+    if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) drag.moved = true;
+    return;
+  }
+  if (e.pointerType === 'touch' && !down) return;
+  const k = pick(e.clientX, e.clientY);
+  if (k !== hoverKey) { hoverKey = k; refreshHL(); hoverForecast(); updateFade(); }
+});
+function visit(k) {
+  if (!drag || k === drag.hover) return;
+  drag.hover = k; updateFade();
+  if (k && C(drag.mats[0]).tier >= AM.CONFIG.maxTier && k !== drag.mats[0] && own(k)) { if (!drag.warned) { toast('5단계 돌은 더 머지할 수 없습니다.'); drag.warned = true; } }
+  else if (k && candMats().includes(k)) drag.mats.push(k);
+  onDragUpdate();
+}
+canvas.addEventListener('pointerup', e => {
+  if (drag) { drop(); down = null; return; }
+  if (!down || screen !== 'game') { down = null; return; }
+  const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6, k = down.k; down = null;
+  if (moved || !k) return;
+  if (!canAct()) { if (state && !state.result && state.toMove !== 0) toast(`지금은 ${nameOf(state.toMove)} 차례입니다.`); return; }
+  if (inSwap()) {
+    if (swapTargets().includes(k)) { act({ type: 'swap', with: k }); return; }
+    if (state.half) { err('교체를 한 번 더 하거나 턴을 종료하세요.'); return; }
+    swapMode = false; refreshHL(); hoverForecast(); if (!(isS(k) && C(k).karma)) { if (isN(k)) act({ type: 'select', cell: k }); } return;
+  }
+  if (isN(k)) act({ type: 'select', cell: k });
+  else { const r = AM.simulate(state, { type: 'select', cell: k }); if (!r.ok) err(r.reason); if (isS(k)) { infoKey = k; hoverForecast(); } }
+});
+canvas.addEventListener('pointercancel', () => { cancelDrag(); down = null; });
+addEventListener('blur', () => { cancelDrag(); down = null; });
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') { cancelDrag(); closeModal(); }
+  if ((e.key === 'p' || e.key === 'P') && screen === 'game' && !drag) doPass();
+});
+function onDragUpdate() {
+  meshes.forEach(m => { m.userData.lift = 0; });
+  drag.mats.forEach((k, i) => { const m = meshes.get(C(k).id); if (m) m.userData.lift = i === 0 ? 0.35 : 0.2; });
+  refreshHL();
+  const a = mergeCandidate();
+  renderForecast(a ? AM.forecast(state, a) : drag.mats.length > 1 ? { ok: false, reason: `재료 ${drag.mats.length}개 · ${myFac() === 'human' ? '3~5개' : '3개 또는 5개'}를 모아 재료 칸에 놓으세요` } : null);
+}
+const okSize = n => n === 3 || n === 5 || (n === 4 && myFac() === 'human' && AM.CONFIG.passives !== false);
+const mergeCandidate = () => drag && okSize(drag.mats.length) && drag.mats.includes(drag.hover) ? { type: 'merge', cells: [...drag.mats], result: drag.hover } : null;
+function drop() {
+  const a = mergeCandidate(), d = drag;
+  cancelDrag();
+  if (a) return act(a);
+  if (!d.moved && d.mats.length === 1) { if (C(d.mats[0]).karma && swapTargets().length) { swapMode = true; refreshHL(); hoverForecast(); toast('교체할 내 돌을 고르세요 · 두 번 교체하면 1턴'); return; } infoKey = d.mats[0]; hoverForecast(); return; }
+  if (d.mats.length > 1 || d.moved) err('같은 단계로 이어진 돌 3개 또는 5개를 고르세요.');
+}
+function cancelDrag() {
+  if (!drag) return;
+  meshes.forEach(m => { m.userData.lift = 0; });
+  drag = null; refreshHL(); hoverForecast();
+}
+
+// ---------- rotation & occlusion ----------
+function rotate(dir) { const step = topo() === 'square' ? Math.PI / 2 : Math.PI / 3; playRot += dir * step; SFX.play('click'); setTimeout(() => { refreshHL(); updateFade(); }, 450); }
+$('#rotL').onclick = () => rotate(-1); $('#rotR').onclick = () => rotate(1);
+addEventListener('keydown', e => { if (screen !== 'game') return; if (e.key === 'q' || e.key === 'Q') rotate(-1); if (e.key === 'e' || e.key === 'E') rotate(1); });
+const faded = new Set(), fadeMats = new Map();
+function setFade(g, on) {
+  g.traverse(o => {
+    if (!o.isMesh) return;
+    if (o.material === outlineMat) { o.visible = !on; return; }
+    if (on) { o.userData.om ||= o.material; let m = fadeMats.get(o.userData.om.uuid); if (!m) { m = o.userData.om.clone(); m.transparent = true; m.opacity = 0.28; m.depthWrite = false; fadeMats.set(o.userData.om.uuid, m); } o.material = m; }
+    else if (o.userData.om) o.material = o.userData.om;
+  });
+}
+function updateFade() {
+  const k = drag ? drag.hover : hoverKey, want = new Set();
+  if (k && screen === 'game' && tileTop[k] != null) {
+    play.updateMatrixWorld(); const p = play.localToWorld(posOf(k, 0.25)), dir = new THREE.Vector3(); cam.getWorldDirection(dir);
+    const ray2 = new THREE.Raycaster(p.clone().addScaledVector(dir, -60), dir);
+    for (const h of ray2.intersectObjects([...meshes.values(), ...neutrals.values()], true)) {
+      if (h.distance > 59.4) break;
+      let o = h.object; while (o && !o.userData.key) o = o.parent;
+      if (o && o.userData.key !== k) want.add(o);
+    }
+  }
+  faded.forEach(g => { if (!want.has(g)) { setFade(g, false); faded.delete(g); } });
+  want.forEach(g => { if (!faded.has(g)) { setFade(g, true); faded.add(g); } });
+}
+
+// ---------- actions ----------
+function act(a) {
+  if (busy && state.toMove === 0) return false;
+  const r = AM.simulate(state, a);
+  if (!r.ok) { err(r.reason); return false; }
+  playEvents(r.events, a);
+  const prev = state; state = r.next; hoverKey = null; infoKey = null;
+  sync(prev, state, r.events); updateTerritory(); updateHUD(); refreshHL(); hoverForecast();
+  r.events.forEach(e => { if (e.type === 'annex') toast(`닫힌 영역 편입 · ${nameIs(e.owner)} 돌 ${e.cells.length}개`); });
+  if (!state.half) swapMode = false;
+  r.events.forEach(e => { if (e.type === 'surroundConvert') toast(`빼앗기 · ${nameIs(e.owner)} 돌 ${e.cells.length}개 → ${nameIs(prev.toMove)} 1단계`); if (e.type === 'shield') { toast(`가호 발동 · ${nameIs(e.owner)} 무리를 지켜냈습니다`); e.cells.forEach(k => { const o = overlays[k].g; o.material.color.set('#fff1b0'); o.visible = true; tween(0.9, x => { o.material.opacity = 1 - x; }, () => { o.visible = false; o.material.opacity = 1; }); }); } if (e.type === 'eliminated') { toast(e.owner === 0 ? '내 카르마가 둘러싸여 탈락했습니다 · 관전 중' : `${nameOf(e.owner)} 탈락 · ${nameOf(e.by)}의 포위`); e.cells.forEach(k => flashCell(k)); } });
+  if (state.result) { busy = true; clearSave(); const g = gid; setTimeout(() => g === gid && showEnd(), 1200); }
+  else { save(); if (state.toMove !== 0) aiTurn(); else if (prev.toMove !== 0) setTimeout(() => SFX.play('myTurn'), 500); }
+  return true;
+}
+function playEvents(ev, a) {
+  for (const e of ev) {
+    if (e.type === 'select') { SFX.play('select'); if (e.converted?.length) SFX.play('convert', e.converted.length); }
+    else if (e.type === 'merge') { SFX.play('merge', e.resultTier || 2); if (e.converted?.length) SFX.play('convert', e.converted.length); }
+    else if (e.type === 'surroundConvert') setTimeout(() => SFX.play('surround'), 200);
+    else if (e.type === 'karmaDefeat' || e.type === 'eliminated') setTimeout(() => SFX.play('karmaDown'), 250);
+    else if (e.type === 'swap') SFX.play('swap');
+    else if (e.type === 'shield') setTimeout(() => SFX.play('shield'), 200);
+    else if (e.type === 'annex') setTimeout(() => SFX.play('annex', e.cells.length), 350);
+    else if (e.type === 'emptyRestored') setTimeout(() => SFX.play('restore'), 500);
+    else if (e.type === 'pass' || e.type === 'endTurn') SFX.play('pass');
+  }
+}
+function aiTurn() {
+  busy = true; updateHUD(); const g = gid;
+  setTimeout(() => {
+    if (g !== gid || screen !== 'game') return;
+    const a = AM.aiChoose(state);
+    if (!a) return;
+    if (a.type === 'pass') { toast(`${nameOf(state.toMove)} 패스`); busy = false; act(a); updateHUD(); return; }
+    if (a.type === 'endTurn') { toast(`${nameOf(state.toMove)} 턴 종료`); busy = false; act(a); updateHUD(); return; }
+    const kc = Object.keys(state.board).find(k => isS(k) && C(k).owner === state.toMove && C(k).karma);
+    aiMark = a.type === 'merge' ? { cells: a.cells, to: a.result, color: COL.mat } : a.type === 'swap' ? { cells: [kc, a.with], to: a.with, color: '#c58cff' } : { cells: [a.cell], to: a.cell, color: COL.act };
+    refreshHL();
+    setTimeout(() => { if (g !== gid || screen !== 'game') return; aiMark = null; busy = false; act(a); updateHUD(); refreshHL(); }, 600);
+  }, 420);
+}
+function doPass() {
+  if (!canAct()) return;
+  if (state.half || state.bonus) { act({ type: 'endTurn' }); return; }
+  if (!state.hasKarma[0]) return err('먼저 카르마를 놓아야 합니다.');
+  const living = [...Array(NP()).keys()].filter(alive).length;
+  if (state.passes >= living - 1) confirmModal('다른 진영이 모두 패스했습니다. 지금 패스하면 게임이 끝나고 점수로 승패를 가립니다.', '패스하고 종료', () => act({ type: 'pass' }));
+  else act({ type: 'pass' });
+}
+$('#pass').onclick = doPass;
+
+// ---------- save ----------
+const SAVE_KEY = 'am.save', SAVE_FMT = 6;
+function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ rules: AM.CONFIG.rules, fmt: SAVE_FMT, pf, aif, first, map: mapId, ruleset: rulesId, state })); } catch (e) {} }
+function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+function loadSave() {
+  try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (!s) return null; if (s.fmt !== SAVE_FMT || s.rules !== AM.CONFIG.rules) { clearSave(); return 'old'; } return s; } catch (e) { return null; }
+}
+
+// ---------- HUD ----------
+const sc = o => AM.score(state, o);
+function passTag(o) {
+  const id = FACTIONS[facOf(o)].id;
+  if (id === 'angel' && state.shields) return ` · 가호 ${state.shields[o] ?? 0}`;
+  if (id === 'fairy' && AM.bonusInfo) { const b = AM.bonusInfo(state, o); if (b && b.nextIn != null) return b.active || b.nextIn === 0 ? ' · 질풍!' : ` · 질풍 ${b.nextIn}`; }
+  return '';
+}
+function updateHUD() {
+  if (!state) return;
+  const n = NP(), s = [...Array(n).keys()].map(sc), mt = AM.CONFIG.maxTurns || 60;
+  $('#turn').textContent = `턴 ${Math.min(state.turn + 1, mt)} / ${mt}`;
+  for (let o = 0; o < 3; o++) {
+    const el = $('#p' + o); el.hidden = o >= n; if (o >= n) continue;
+    $('#sc' + o).textContent = s[o].total; $('#sd' + o).textContent = `돌 ${s[o].stone} · 영역 ${s[o].area}${passTag(o)}`;
+    el.classList.toggle('on', state.toMove === o && !state.result); el.classList.toggle('out', !alive(o));
+  }
+  const sum = s.reduce((t, x) => t + x.total, 0) || 1; let acc = 0;
+  $('#tug').style.background = `linear-gradient(90deg,${s.map((x, o) => { const a = acc; acc += x.total / sum * 100; return `${FACTIONS[facOf(o)].main} ${a.toFixed(1)}% ${acc.toFixed(1)}%`; }).join(',')})`;
+  const first0 = !state.hasKarma[0];
+  $('#status').textContent = state.result ? '게임 종료' : !alive(0) ? `관전 중 · ${nameOf(state.toMove)} 차례` : state.toMove !== 0 ? `${nameOf(state.toMove)} 차례 · 생각 중` : state.bonus && state.toMove === 0 ? '질풍 · 중립 돌을 하나 더 고르세요' : first0 ? '카르마를 놓을 중립 돌을 고르세요 · 어디든 가능' : state.half ? '교체 1/2 · 한 번 더 교체하거나 턴 종료' : swapTargets().length ? '중립 돌을 눌러 확장 · 내 돌을 끌어 머지 · 카르마를 눌러 교체' : '중립 돌을 눌러 확장 · 내 돌을 끌어 머지';
+  $('#pass').disabled = !canAct() || first0;
+  $('#passHint').hidden = !(canAct() && first0);
+  $('#pass').innerHTML = state.bonus && state.toMove === 0 ? '넘기기 <kbd>P</kbd>' : state.half && state.toMove === 0 ? '턴 종료 <kbd>P</kbd>' : '패스 <kbd>P</kbd>';
+}
+function hoverForecast() {
+  if (!state || screen !== 'game') return renderForecast(null);
+  if (inSwap()) return renderForecast(hoverKey && swapTargets().includes(hoverKey) ? AM.forecast(state, { type: 'swap', with: hoverKey }) : { ok: true, summary: state.half ? '교체 1/2 완료 · 한 번 더 교체하거나 턴 종료' : '카르마 교체 · 바꿀 내 돌을 누르세요 (카르마를 다시 누르면 취소)', scoreBefore: [sc(0), sc(1)], scoreAfter: [sc(0), sc(1)] });
+  if (canAct() && hoverKey && isN(hoverKey)) return renderForecast(AM.forecast(state, { type: 'select', cell: hoverKey }));
+  const k = infoKey && isS(infoKey) ? infoKey : null;
+  if (k) {
+    const c = C(k), g = AM.groups(state, c.owner).find(x => x.cells.includes(k));
+    const by = [0, 0, 0, 0, 0, 0]; g.cells.forEach(x => by[C(x).tier]++);
+    const lv = g.libertyValue ?? g.liberties.length;
+    return renderInfo(`${nameIs(c.owner)} 돌 무리 · 돌 ${g.cells.length}개 · 활로 ${lv}${g.hasKarma ? ' · 카르마 포함' : ''}`, by.map((n, t) => n ? `${t}단계 ${n}` : '').filter(Boolean).join(' · ') + ' · 활로: 빈칸 1, 중립 0.5 · 합이 1 미만이면 빼앗김', lv <= 1.5);
+  }
+  renderForecast(null);
+}
+function renderInfo(head, sub, danger) { const el = $('#fc'); el.hidden = false; el.className = ''; el.innerHTML = `<b>${esc(head)}</b><span class="dim">${esc(sub)}</span>${danger ? '<span class="bad">활로가 거의 없습니다</span>' : ''}`; }
+function renderForecast(f) {
+  const el = $('#fc');
+  if (!f) { el.hidden = true; return; }
+  el.hidden = false; el.className = '';
+  if (!f.ok) { el.innerHTML = `<b class="bad">${esc(f.reason)}</b>`; return; }
+  const now = [], risk = [], next = [], misc = [];
+  if (f.win) now.push('<span class="win">마지막 상대의 카르마 포위 · 즉시 승리</span>');
+  (f.eliminates || []).forEach(o => now.push(`<span class="win">${esc(nameOf(o))} 카르마 포위 · 탈락</span>`));
+  if (f.converted) now.push(`<span>카르마 효과 · 중립 돌 ${f.converted}개 획득</span>`);
+  (f.surrounded || []).forEach(s => { if (!s.hasKarma) now.push(`<span class="cap">빼앗기 · ${esc(s.owner != null ? nameIs(s.owner) : '상대')} 돌 ${s.cells.length}개 (${tierStr(s.byTier)}) → 1단계</span>`); });
+  (f.risk || []).forEach(r => { const lv = r.libertyValue ?? r.liberties; risk.push(`<span class="${lv < 1 ? 'bad' : 'warn'}">내 무리 · 돌 ${r.cells.length}개 · 활로 ${lv}</span>`); });
+  if (f.karmaLiberties != null) risk.push(`<span class="${f.karmaLiberties <= 1.5 ? 'bad' : f.karmaLiberties <= 2.5 ? 'warn' : 'dim'}">내 카르마 무리 활로 ${f.karmaLiberties}</span>`);
+  (f.nextThreatsToMe || []).forEach(t => next.push(`<span>다음 진영이 내 돌 ${t.cells.length}개 포위 가능</span>`));
+  (f.nextChancesForMe || []).forEach(t => next.push(`<span>다음 수로 상대 돌 ${t.cells.length}개 포위 가능</span>`));
+  if (f.graceActive) now.push('<span class="warn">포위 유예 · 이번 행동은 포위 판정 없음</span>');
+  if (f.newEmpties?.length) misc.push(`<span class="dim">새 빈칸 ${f.newEmpties.length}개 · 상대 행동 뒤 중립 복구</span>`);
+  if (f.restoring?.length) misc.push(`<span class="dim">이번 행동 뒤 중립 복구 ${f.restoring.length}칸</span>`);
+  const b = f.scoreBefore, a = f.scoreAfter;
+  const d = i => `${sgn(a[i].total - b[i].total)} (돌 ${sgn(a[i].stone - b[i].stone)} · 영역 ${sgn(a[i].area - b[i].area)})`;
+  el.innerHTML = `<b>${esc(f.summary)}</b>`
+    + (now.length ? `<div class="sec solid">${now.join('')}</div>` : '')
+    + (risk.length ? `<div class="sec">${risk.join('')}</div>` : '')
+    + (next.length ? `<div class="sec dashed"><small>다음 차례 예상 · 이번 점수에는 미반영</small>${next.join('')}</div>` : '')
+    + misc.join('')
+    + `<span class="dim">${b.map((_, i) => `${i === 0 ? '내 점수' : esc(nameOf(i))} ${d(i)}`).join('<br>')}</span>`;
+}
+const tierStr = by => (by || []).map((n, t) => n ? `${t}단계 ${n}` : '').filter(Boolean).join('·');
+const sgn = v => (v >= 0 ? '+' : '−') + Math.abs(v);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200); }
+function confirmModal(text, okLabel, ok) { $('#mText').textContent = text; $('#mOk').textContent = okLabel; $('#modal').hidden = false; $('#mOk').onclick = () => { closeModal(); ok(); }; }
+function closeModal() { $('#modal').hidden = true; }
+$('#mNo').onclick = closeModal;
+$('#helpBtn').onclick = () => { $('#help').hidden = !$('#help').hidden; };
+$('#help').onclick = () => { $('#help').hidden = true; };
+$('#menuBtn').onclick = () => { $('#menu').hidden = !$('#menu').hidden; };
+$('#saveTitle').onclick = () => { $('#menu').hidden = true; if (state && !state.result) save(); toTitle(); };
+$('#resign').onclick = () => { $('#menu').hidden = true; if (!state || state.result) return; confirmModal('항복하시겠습니까? 바로 패배합니다.', '항복', () => { state = { ...state, result: { winner: 1, reason: 'resign' } }; clearSave(); showEnd(); }); };
+
+// ---------- screens ----------
+function show(id) {
+  ['title', 'faction', 'end'].forEach(s => $('#s-' + s).hidden = s !== id); $('#hud').hidden = id !== 'game'; screen = id;
+  drag = null; down = null; aiMark = null; $('#menu').hidden = true; refreshHL();
+}
+function useMapId(id, rules) { if (rules && AM.useRules) { AM.useRules(rules); rulesId = rules; } if (AM.useMap && id) { AM.useMap(id); mapId = id; } buildBoard(); applyHelp(); }
+function applyHelp() { document.querySelectorAll('[data-std]').forEach(el => el.hidden = rulesId === 'min'); }
+function enterGame(st) {
+  gid++; clearBoard(); useMapId(st.map || mapId, (AM.RULESETS && AM.RULESETS[st.rules]) ? st.rules : rulesId); state = st; busy = false; drag = null; hoverKey = infoKey = null;
+  for (let o = 0; o < 3; o++) { $('#n' + o).textContent = o === 0 ? FACTIONS[pf].name : FACTIONS[facOf(o)].name + ' (COM)'; $('#p' + o).style.setProperty('--fc', FACTIONS[facOf(o)].main); }
+  document.documentElement.style.setProperty('--c0', FACTIONS[pf].main); document.documentElement.style.setProperty('--c1', FACTIONS[facOf(1)].main);
+  show('game'); camAzTarget = 0; playRot = 0; play.rotation.y = 0; sync(null, state); updateTerritory(); updateHUD(); refreshHL();
+  if (state.toMove !== 0) aiTurn();
+}
+function startGame() {
+  aif = AI_ORDER.filter(i => i !== pf).slice(0, 2);
+  if (AM.randomMap) mapId = AM.randomMap(Date.now() >>> 0);
+  useMapId(mapId, rulesId); enterGame(AM.newGame({ first, factions: facIds() })); save();
+  const mname = (AM.MAPS || []).find(m => m.id === mapId)?.name || '';
+  toast(`${mname ? '맵: ' + mname + ' · ' : ''}${first === 0 ? '내가 선공입니다. 카르마를 놓을 중립 돌을 고르세요.' : nameOf(first) + ' 선공입니다.'}`);
+}
+const REASON = { karmaSurround: '카르마 포위', lastStanding: '마지막 생존', turnLimit: '턴 제한 도달', doublePass: '연속 패스', allPass: '전원 패스', resign: '항복' };
+function showEnd() {
+  const r = state.result; busy = true; gid++;
+  SFX.play(r.winner === 0 ? 'win' : r.winner == null ? 'draw' : 'lose');
+  const n = NP(), rank = r.ranking || [...Array(n).keys()].sort((a, b) => sc(b).total - sc(a).total);
+  const myRank = rank.indexOf(0) + 1;
+  $('#eTitle').textContent = r.winner === 0 ? '승리' : r.winner == null ? '무승부' : r.reason === 'resign' ? '패배' : `패배 · ${myRank}위`;
+  $('#eTitle').className = r.winner === 0 ? 'win' : r.winner == null ? '' : 'bad';
+  const mname = (AM.MAPS || []).find(m => m.id === mapId)?.name || '';
+  $('#eReason').textContent = `${REASON[r.reason] || r.reason} · ${Math.min(state.turn, AM.CONFIG.maxTurns || 60)}턴${mname ? ' · ' + mname : ''}`;
+  const out = r.eliminated || elimList();
+  const row = (o, i) => { const d = AM.scoreDetail(state, o), f = FACTIONS[facOf(o)]; const tiers = d.byTier.map((c, t) => c ? `${t}단계 ${c}×${AM.CONFIG.tierPoints[t]}` : '').filter(Boolean).join(', ') || '돌 없음'; const ar = d.areaStones ? `<small>영역 돌 ${d.areaStones}개 포함</small>` : '';
+    return `<tr><td>${i + 1}</td><th style="color:${f.main}">${esc(o === 0 ? f.name + ' (나)' : f.name + ' (COM)')}${out.includes(o) ? ' <small class="bad">탈락</small>' : ''}</th><td>${d.stone}<small>${esc(tiers)}</small></td><td>${d.area}${ar}</td><td><b>${d.total}</b></td></tr>`; };
+  $('#eScore').innerHTML = `<table class="et"><tr><th>#</th><th></th><th>돌</th><th>영역</th><th>합계</th></tr>${rank.map(row).join('')}</table>`;
+  show('end');
+}
+$('#fList').innerHTML = FACTIONS.map((f, i) => `<button class="fac" data-i="${i}" style="--fc:${f.main};--fd:${f.dark}"><i></i><b>${f.name}</b><small>${f.note}</small><em>${PASSIVE[f.id] ? PASSIVE[f.id][0] + ' · ' + PASSIVE[f.id][1] : ''}</em></button>`).join('');
+let pickedF = null;
+$('#fList').onclick = e => { const b = e.target.closest('.fac'); if (!b) return; SFX.play('click'); pickedF = +b.dataset.i; document.querySelectorAll('.fac').forEach(x => x.classList.toggle('sel', x === b)); $('#go').disabled = false; };
+function mapPreview(m) {
+  const sq = m.topology === 'square', pts = m.cells.map(k => AM.parse(k)).map(([a, b]) => sq ? [a, b] : [a + b / 2, b * 0.866]);
+  const bl = new Set(m.blocked || []);
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0 + 1, h = Math.max(...ys) - y0 + 1;
+  const sh = sq ? (x, y) => `<rect x="${x - 0.42}" y="${y - 0.42}" width=".84" height=".84"/>` : (x, y) => `<circle cx="${x}" cy="${y}" r=".44"/>`;
+  return `<svg viewBox="${-0.6} ${-0.6} ${w + 0.2} ${h + 0.2}" preserveAspectRatio="xMidYMid meet">${m.cells.map((k, i) => `<g class="${bl.has(k) ? 'bk' : 'ok'}">${sh(pts[i][0] - x0, pts[i][1] - y0)}</g>`).join('')}</svg>`;
+}
+function buildMapList() {
+  document.querySelectorAll('.rule').forEach(x => x.classList.toggle('sel', x.dataset.id === rulesId));
+  if (!AM.useRules) $('#rWrap').hidden = true;
+  if (!AM.MAPS) { $('#mWrap').hidden = true; return; }
+  const cur = mapId; const info = AM.MAPS.map(m => { AM.useMap(m.id); const c = AM.currentMap(); return { id: m.id, name: m.name, topology: m.topology, cells: c.cells, blocked: c.blocked, turns: AM.CONFIG.maxTurns }; });
+  AM.useMap(cur);
+  $('#mList').innerHTML = info.map(m => `<button class="map${m.id === mapId ? ' sel' : ''}" data-id="${esc(m.id)}">${mapPreview(m)}<b>${esc(m.name)}</b><small>${m.topology === 'square' ? '사각' : '육각'} · ${m.cells.length - (m.blocked || []).length}칸 · ${m.turns}턴</small></button>`).join('');
+}
+$('#rList').onclick = e => { const b = e.target.closest('.rule'); if (!b) return; SFX.play('click'); rulesId = b.dataset.id; document.querySelectorAll('.rule').forEach(x => x.classList.toggle('sel', x === b)); };
+$('#mList').onclick = e => { const b = e.target.closest('.map'); if (!b) return; SFX.play('click'); mapId = b.dataset.id; document.querySelectorAll('.map').forEach(x => x.classList.toggle('sel', x === b)); };
+$('#go').onclick = () => { if (pickedF == null) return; SFX.play('click'); pf = pickedF; first = 0; startGame(); };
+$('#muteBtn').onclick = () => { const m = SFX.toggle(); $('#muteBtn').textContent = m ? '🔇' : '🔊'; };
+$('#start').onclick = () => { SFX.play('click'); buildMapList(); pickedF = null; $('#go').disabled = true; document.querySelectorAll('.fac').forEach(x => x.classList.remove('sel'));
+  const go = () => show('faction'); const s = loadSave(); if (s && s !== 'old') confirmModal('진행 중인 게임이 사라집니다. 새로 시작할까요?', '새 게임', () => { clearSave(); show('faction'); }); else show('faction'); };
+$('#cont').onclick = () => { const s = loadSave(); if (!s || s === 'old') { refreshTitle(); return; } pf = s.pf; aif = s.aif || aif; first = s.first; mapId = s.map || mapId; rulesId = s.ruleset || rulesId; enterGame(s.state); toast('게임을 이어합니다.'); };
+$('#again').onclick = () => { first = (first + 1) % NP(); startGame(); };
+$('#toFaction').onclick = () => { gid++; clearBoard(); buildMapList(); pickedF = pf; document.querySelectorAll('.fac').forEach(x => x.classList.toggle('sel', +x.dataset.i === pf)); $('#go').disabled = false; show('faction'); };
+$('#toTitle').onclick = toTitle;
+function refreshTitle() { const s = loadSave(); $('#cont').disabled = !s || s === 'old'; if (s === 'old') toast('이전 규칙으로 저장한 게임은 이어할 수 없어 삭제했습니다.'); }
+function toTitle() { gid++; demo(); show('title'); refreshTitle(); }
+function demo() {
+  // decorative opening: two karmas placed so the title shows the real board
+  if (AM.randomMap) mapId = AM.randomMap(Date.now() >>> 0);
+  useMapId(mapId, rulesId);
+  pf = 0; aif = [1, 3];
+  let s = AM.newGame({ first: 0, factions: facIds() });
+  for (let i = 0; i < NP() + 2; i++) { const a = AM.aiChoose(s); if (!a) break; const r = AM.simulate(s, a); if (r.ok) s = r.next; }
+  clearBoard(); state = s; sync(null, state); updateTerritory();
+}
+
+// ---------- loop ----------
+const clock = new THREE.Clock(); let time = 0;
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.05); time += dt;
+  if (screen === 'title' || screen === 'faction') camAz += dt * 0.12; else { let d = camAzTarget - camAz; d = Math.atan2(Math.sin(d), Math.cos(d)); camAz += d * Math.min(1, dt * 7); }
+  play.rotation.y += (playRot - play.rotation.y) * Math.min(1, dt * 8);
+  shake *= Math.pow(0.0005, dt); placeCam();
+  for (let i = anims.length - 1; i >= 0; i--) { const a = anims[i]; a.t += dt; if (a.t < 0) continue; const x = Math.min(1, a.t / a.dur); a.fn(x); if (x >= 1) { anims.splice(i, 1); a.done && a.done(); } }
+  meshes.forEach(m => {
+    const u = m.userData;
+    if (u.lift || u.wasLifted) { const tgt = posOf(u.key, u.lift || 0); m.position.lerp(tgt, Math.min(1, dt * 16)); u.wasLifted = !!u.lift || m.position.distanceTo(tgt) > 0.005; }
+    if (u.rune) { u.rune.rotation.y += dt * 0.8; u.rune.material.opacity = 0.35 + Math.sin(time * 3) * 0.2; }
+    if (u.halo) u.halo.rotation.z += dt;
+    if (u.bob) u.bob.position.y += Math.sin(time * 3 + u.phase) * dt * 0.12;
+    if (u.orbs) u.orbs.forEach((o, i) => { const a = time * 1.6 + i * Math.PI + u.phase; o.position.set(Math.cos(a) * 0.45, u.orbY + Math.sin(a * 2) * 0.06, Math.sin(a) * 0.45); });
+  });
+  holes.forEach(h => { h.userData.dot.material.opacity = 0.6 + Math.sin(time * 4) * 0.4; });
+  for (let i = shards.length - 1; i >= 0; i--) { const s = shards[i], v = s.userData.v; v.y -= 14 * dt; s.position.addScaledVector(v, dt); s.userData.life -= dt; if (s.position.y < 0.25) { s.position.y = 0.25; v.multiplyScalar(0.4); v.y = Math.abs(v.y); } if (s.userData.life <= 0) { play.remove(s); shards.splice(i, 1); } }
+  const pa = dGeo.attributes.position.array;
+  for (let i = 0; i < DUST; i++) { pa[i * 3 + 1] += dt * 0.15; pa[i * 3] += Math.sin(time * 0.6 + dSeed[i]) * dt * 0.08; if (pa[i * 3 + 1] > 6.5) pa[i * 3 + 1] = 0; }
+  dGeo.attributes.position.needsUpdate = true;
+  shafts.forEach((s, i) => { s.material.opacity = 0.14 + Math.sin(time * 0.7 + i) * 0.03; });
+  lanternLights.forEach((l, i) => { l.intensity = 13 + Math.sin(time * 9 + i * 3) * 1.2 + Math.sin(time * 23 + i) * 0.8; });
+  renderer.render(scene, cam);
+});
+$('#passHelp').innerHTML = '<b>진영 능력</b>: ' + FACTIONS.map(f => `${f.name} <b>${PASSIVE[f.id][0]}</b>(${PASSIVE[f.id][1]})`).join(' · ');
+$('#muteBtn').textContent = SFX.muted ? '🔇' : '🔊';
+toTitle();
+window.__am = {
+  get state() { return state; }, act, startGame, enterGame, pick, screen: () => screen,
+  screenOf: k => { placeCam(); cam.updateMatrixWorld(); play.updateMatrixWorld(); const v = play.localToWorld(posOf(k, 0.15)).project(cam), r = canvas.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; },
+};
+}
+</script>
+</body></html>
