@@ -102,6 +102,7 @@ section{position:relative;z-index:1;padding:104px 0}
 .manifest{background:#fff;border-radius:28px;padding:10px 28px;margin-bottom:20px}
 .manifest>div{display:grid;grid-template-columns:6.5em 1fr;gap:16px;padding:16px 0;border-bottom:1px solid #ececec}
 .manifest>div:last-child{border:none}
+.work-mode{margin-top:10px;font-family:var(--sans);font-weight:700;font-size:15px;color:var(--c)}
 .manifest dt{font-family:var(--sans);font-weight:700;font-size:15px;color:var(--c2)}
 .manifest dd{font-size:15px;color:var(--mute)}
 .manifest strong{color:var(--ink);font-weight:700;background:linear-gradient(transparent 60%,var(--p) 0)}
@@ -169,6 +170,8 @@ section{position:relative;z-index:1;padding:104px 0}
 .ch-title i{font-family:var(--serif);font-weight:400;margin-right:8px}
 .ch-meta{text-align:right;font-size:15px}
 .ch-meta .period{font-family:var(--sans);font-weight:700;display:block}
+.ch-meta .ch-live{display:block;margin-top:4px;color:var(--mute);font-size:14px}
+.ch-meta .ch-live strong{color:var(--c2)}
 .ch-body{padding:28px 32px 32px}
 .entries{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-bottom:22px}
 .entry{position:relative;border-radius:26px;background:#fff;border:1px solid #ececec;padding:14px 14px 20px;display:flex;flex-direction:column;gap:12px}
@@ -290,14 +293,18 @@ html{scroll-behavior:auto}
 <span class="presents">INTRO</span>
 <p class="tagline">기획서 한 장에서 서비스 운영까지</p>
 <h1>게임 기획자 <em>&amp;</em> PM</h1>
-<p class="lead">비주얼 노벨 개발로 시작해 Unity 기반 모바일 수집형 RPG의 시스템·콘텐츠 기획자로서 실무 역량을 다졌습니다.</p>
+<p class="lead">비주얼 노벨 개발로 시작해 Unity 기반 모바일 수집형 RPG의 시스템·콘텐츠 기획자로서 실무 역량을 다졌습니다. 전투·경제 밸런스는 시뮬레이션과 데이터로 검증합니다.</p>
 </div>
 <div class="hero-grid">
 <div class="reveal">
 <dl class="manifest">
-<div><dt>게임 기획</dt><dd>라이브 서비스 환경에서 <strong>경제/상점 밸런싱</strong>, <strong>무한 PvE 콘텐츠 설계</strong>, 수집형 RPG 전투 유닛 제작 밸런싱, 사용자 데이터 기반 이탈 구간 보완 전담</dd></div>
+<div><dt>게임 기획</dt><dd>라이브 서비스 환경에서 <strong>경제/상점 밸런싱</strong>, <strong>무한 PvE 콘텐츠 설계</strong>, 수집형 RPG 전투 유닛 제작 밸런싱, 사용자 데이터 기반 이탈 구간 보완 전담, 유닛·스킬 컨셉 200여 종 기획</dd></div>
+<div><dt>밸런스</dt><dd>킹덤스토리 전투를 atk·hp·배율·특수 기믹 변수로 자동 시뮬레이션(조합당 100~1,000회)해 스테이지 승률을 <strong>60~70% 목표 구간</strong>에 맞춤. 러브레시피 레벨별 이탈률을 분석해 핵심 구간(L7·L11·L21)을 개선, <strong>이탈률 최대 51% 감소</strong>, 고레벨 도달 유지 1.5배(p&lt;0.05)</dd></div>
+<div><dt>라이브 운영</dt><dd>킹덤스토리 4년간 정기 업데이트 사이클 운영, <strong>누적 매출 KPI 달성</strong>, 8개국에 같은 사이클 적용</dd></div>
 <div><dt>데이터</dt><dd>GA4 및 데이터 대시보드 분석 역량 확장</dd></div>
 <div><dt>서비스 PM</dt><dd>OTT 플랫폼 멀티 디바이스 서비스 기획, <strong>인프라 비용 68% 절감</strong>, 정부 규제 대응(<strong>자체등급분류 사업자 지정</strong>) 주도</dd></div>
+<div><dt>툴</dt><dd>Unreal Engine/C++, Roblox/Lua, JavaScript·HTML · Excel, GA4, Jira, Notion, Figma · 개인 프로젝트에서 AI로 임시 데이터 생성과 프로토타입 구현</dd></div>
+<div><dt>플레이</dt><dd>2010년 아이온부터 지금까지 MMORPG를 꾸준히 플레이. 데스티니 가디언즈, 워프레임, 마비노기 등 온라인 게임 장기 플레이</dd></div>
 </dl>
 <div class="btn-row">
 <a href="#doc-hub" class="btn btn-ink">라이브 문서 열람하기</a>
@@ -382,7 +389,7 @@ html{scroll-behavior:auto}
 <article class="chapter reveal t-purple" data-tint="116,50,142">
 <div class="ch-head">
 <h3 class="ch-title"><i>I.</i>〈킹덤스토리〉</h3>
-<p class="ch-meta"><span class="period">2018.10 — 2023.05</span>소프트닉스 · 킹덤스토리 시스템 &amp; 콘텐츠 기획</p>
+<p class="ch-meta"><span class="period">2018.10 — 2023.05</span>소프트닉스 · 킹덤스토리 시스템 &amp; 콘텐츠 기획<span class="ch-live">4년간 정기 업데이트 사이클 운영 · 8개국에 같은 사이클 적용 · <strong>누적 매출 KPI 달성</strong></span></p>
 </div>
 <div class="ch-body">
 <div class="entries deck is-gathered">
@@ -405,8 +412,14 @@ html{scroll-behavior:auto}
 <p class="note">유닛 스킬 상성 밸런스 튜닝 및 유닛 활용도 강화 &amp; 세계관 확립 등</p>
 <details class="plan"><summary>기획 노트 <span aria-hidden="true">＋</span></summary><dl><div><dt>문제</dt><dd>장비 버프 밸런스를 맞추려면 재료를 늘려야 했고, 그 재료를 얻을 새 무대가 필요했습니다.</dd></div><div><dt>판단</dt><dd>삼국지 세계관을 초한(항우와 유방)과 춘추(백기, 이목, 손무, 진시황 등)로 넓혀 시나리오를 쓰고, 서시·왕소군·달기 같은 보너스 시나리오를 더했습니다.</dd></div><div><dt>설계</dt><dd>총력전(16vs16 PvP) 시스템 기획 · 추가 시나리오의 유닛 배치, 보상, 장비 제작 플로우 담당 · 신규 유닛의 비주얼·공격 타수 기반 전투 컨셉 기획과 Unity Bone·Animation 더미 제작</dd></div></dl></details>
 </div>
+<div class="entry deck-card">
+<div class="gizmo dither-l" aria-hidden="true"><div class="stamp">목표 승률<br>60–70%</div></div>
+<strong>전투 밸런스 자동 시뮬레이션</strong>
+<p class="note">atk, hp, 배율, 특수 기믹을 변수로 두고 조합마다 100~1,000회 자동 전투를 돌려 스테이지별 승률을 60~70% 목표 구간에 맞춘 뒤 밸런스 확정</p>
+<p class="note-plain">자동 전투 승률을 시뮬레이션으로 검증한 이 방식은 자동 전투 중심 게임의 밸런스에도 그대로 적용할 수 있습니다.</p>
 </div>
-<div class="tags"><span class="tag">수집형 RPG</span><span class="tag">PvE/PvP</span><span class="tag">시스템 기획</span></div>
+</div>
+<div class="tags"><span class="tag">수집형 RPG</span><span class="tag">PvE/PvP</span><span class="tag">시스템 기획</span><span class="tag">밸런스 시뮬레이션</span><span class="tag">라이브 운영</span></div>
 </div>
 </article>
 
@@ -510,7 +523,7 @@ html{scroll-behavior:auto}
 <section id="contact" data-tint="125,24,102">
 <div class="wrap">
 <div class="letter reveal t-magenta">
-<div><h2 class="sr-only">연락처</h2><a class="addr" href="mailto:kwaksu91@gmail.com">kwaksu91@gmail.com</a></div>
+<div><h2 class="sr-only">연락처</h2><a class="addr" href="mailto:kwaksu91@gmail.com">kwaksu91@gmail.com</a><p class="work-mode">재택 근무 가능</p></div>
 <div class="btn-row">
 <a class="btn btn-ink" href="mailto:kwaksu91@gmail.com">메일 보내기 ↗</a>
 <button type="button" class="btn" onclick="copyEmail()">주소 복사</button>
