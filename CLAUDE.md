@@ -15,7 +15,7 @@
 1. 히어로(#Intro): 한 줄 소개 + 경력 요약 + 프로젝트별 스크린샷 뷰어
 2. 기획 문서 원본(#doc-hub): 경력기술서·역기획서·컨셉 기획서 PDF 뷰어 (탭, 비활성 탭 지연 로딩)
 3. 대표 이력(#highlight): 〈킹덤스토리〉(소프트닉스), 〈OTT 서비스〉(SJMNC)
-4. 개인 작업(#recent): Heirloom Roll, Project QUIT, Project HBG, Last Signal(UE5), A&M(HTML 게임, `play/array-merge.html`)
+4. 개인 작업(#recent): Heirloom Roll, Project QUIT, Project HBG, Last Signal(UE5), 오픈월드 팀 프로젝트(UE5, Level), 7PM (V·VI 소개 문구 TODO)
 5. 연락처(#contact) + 푸터
 
 개선 방향(검토 중): 히어로에 대표 성과 수치, 프로젝트 카드를 "문제 → 내 역할 → 결과" 흐름으로
@@ -25,7 +25,7 @@
 - 색상: Ground `#f1f1f1` / Ink `#151517` / Card `#ffffff` + 카드별 듀오톤 클래스 `.t-purple` `.t-blue` `.t-green` `.t-red` `.t-orange` `.t-magenta` `.t-violet` `.t-brown` (`--c` 짙은색, `--p` 파스텔)
 - 서체: Google Sans Flex(제목) + Instrument Serif 이탤릭(강조) + Pretendard Variable(본문)
 - 질감: 노이즈 캔버스 `#grain`은 항상 콘텐츠 아래(z-index 0). 텍스트·카드 위로 올리지 않음
-- 스크린샷: `img/*-d.webp`(1비트 듀오톤) + `img/*.webp`(원본 색). 원본 `screenshots/`는 og:image용으로 유지
+- 스크린샷: `img/*-d.webp`(원본을 카드 톤 단색으로 매핑한 그라데이션, 디더·노이즈 없음) + `img/*.webp`(원본 색). 원본 `screenshots/`는 og:image용으로 유지
 - 새 스타일은 `:root` 토큰과 `.t-*` 톤 클래스 재사용
 
 ## 글쓰기 규칙

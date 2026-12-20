@@ -491,7 +491,7 @@
       {
         "name": "colour-reveal",
         "value": "opacity .6–.8s",
-        "purpose": "디더 이미지 위로 원본 색 이미지가 드러남 (hover 또는 토글)."
+        "purpose": "단색 이미지 위로 원본 색 이미지가 드러남 (hover 또는 토글)."
       },
       {
         "name": "grain",
